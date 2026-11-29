@@ -3,10 +3,10 @@ import { IconBriefcase, IconCode, IconDoc, IconPalette } from "./Icons";
 
 // One look per category so the competition list is easy to scan.
 export const CATEGORY_THEME: Record<Category, { Icon: typeof IconCode; card: string; tile: string; icon: string; tag: string; dark: boolean }> = {
-  Tech: { Icon: IconCode, card: "bg-ink text-white", tile: "bg-lime", icon: "#1E1E1E", tag: "bg-white/12 text-white", dark: true },
-  Business: { Icon: IconBriefcase, card: "bg-lime text-ink", tile: "bg-ink", icon: "#CEEC68", tag: "bg-white/60", dark: false },
-  Design: { Icon: IconPalette, card: "bg-card text-ink", tile: "bg-lime", icon: "#1E1E1E", tag: "bg-paper", dark: false },
-  Essay: { Icon: IconDoc, card: "bg-sand text-ink", tile: "bg-card", icon: "#1E1E1E", tag: "bg-card", dark: false },
+  Tech: { Icon: IconCode, card: "bg-card text-ink", tile: "bg-ink", icon: "#CEEC68", tag: "bg-paper", dark: false },
+  Business: { Icon: IconBriefcase, card: "bg-card text-ink", tile: "bg-lime", icon: "#1E1E1E", tag: "bg-paper", dark: false },
+  Design: { Icon: IconPalette, card: "bg-card text-ink", tile: "bg-sand", icon: "#1E1E1E", tag: "bg-paper", dark: false },
+  Essay: { Icon: IconDoc, card: "bg-card text-ink", tile: "bg-paper border-[1.5px] border-ink box-border", icon: "#1E1E1E", tag: "bg-paper", dark: false },
 };
 
 export function CategoryTile({ category }: { category: Category }) {
