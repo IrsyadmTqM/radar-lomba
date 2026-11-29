@@ -106,11 +106,11 @@ export default function MyTeams() {
         <div className="bg-card rounded-[22px] p-6 text-center flex flex-col gap-2 items-center">
           <span className="font-semibold">No team yet</span>
           <span className="text-sm text-muted">Join a team in a competition, or create your own.</span>
-          <div className="mt-2 flex gap-2">
-            <Link href="/teams/new" className="h-12 px-5 rounded-2xl bg-ink text-white no-underline flex items-center font-bold text-sm">
+          <div className="mt-2 self-stretch flex flex-col gap-2">
+            <Link href="/teams/new" className="h-12 px-5 rounded-2xl bg-ink text-white no-underline flex items-center justify-center font-bold text-sm">
               Create a team
             </Link>
-            <Link href="/competitions" className="h-12 px-5 rounded-2xl bg-lime text-ink no-underline flex items-center font-bold text-sm">
+            <Link href="/competitions" className="h-12 px-5 rounded-2xl bg-lime text-ink no-underline flex items-center justify-center font-bold text-sm">
               Browse competitions
             </Link>
           </div>
