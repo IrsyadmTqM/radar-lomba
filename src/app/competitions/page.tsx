@@ -66,7 +66,10 @@ export default function Competitions() {
       {!first && (
         <div className="bg-card rounded-[22px] p-6 text-center flex flex-col gap-1">
           <span className="font-semibold">No competitions match</span>
-          <span className="text-sm text-muted">Try another keyword or category.</span>
+          <span className="text-sm text-muted">Try another keyword or category, or add it yourself.</span>
+          <Link href="/competitions/new" className="mt-3 self-center h-11 px-5 rounded-2xl bg-ink text-white no-underline flex items-center gap-2 font-semibold text-sm">
+            <IconPlus size={16} strokeWidth={2.2} /> Add a competition
+          </Link>
         </div>
       )}
 
@@ -122,10 +125,10 @@ export default function Competitions() {
           </Link>
         ))}
       </div>
-      <Link href="/competitions/new" className="no-underline text-ink border-[1.5px] border-dashed border-olive box-border rounded-[20px] h-[52px] flex items-center justify-center gap-2 font-semibold text-sm">
+      {first && <Link href="/competitions/new" className="no-underline text-ink border-[1.5px] border-dashed border-olive box-border rounded-[20px] h-[52px] flex items-center justify-center gap-2 font-semibold text-sm">
         <IconPlus size={18} strokeWidth={2.2} />
         Not listed? Add a competition
-      </Link>
+      </Link>}
       <BottomNav />
     </main>
   );
