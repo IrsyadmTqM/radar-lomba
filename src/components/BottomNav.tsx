@@ -34,7 +34,7 @@ export function BottomNav() {
         <nav aria-label="Main" className="pointer-events-auto h-16 rounded-[22px] bg-ink flex items-center justify-around px-2 shadow-[0_8px_24px_rgba(30,30,30,0.18)]">
           {items.slice(0, 2).map(renderItem)}
           {/* Raised centre action: create a team from anywhere. */}
-          <Link href="/teams/new" aria-label="Create a team" className="group -mt-9 w-[60px] h-[60px] rounded-full bg-lime text-ink flex items-center justify-center border-4 border-paper shadow-[0_8px_20px_rgba(30,30,30,0.25)] hover:-translate-y-0.5 transition-transform">
+          <Link href="/teams/new" aria-label="Create a team" className="group -mt-12 w-[60px] h-[60px] rounded-full bg-lime text-ink flex items-center justify-center border-4 border-ink shadow-[0_8px_20px_rgba(30,30,30,0.25)] hover:-translate-y-0.5 transition-transform">
             <IconPlus size={26} strokeWidth={2.6} color="#1E1E1E" />
           </Link>
           {items.slice(2).map(renderItem)}
