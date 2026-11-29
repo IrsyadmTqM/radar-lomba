@@ -125,10 +125,10 @@ export default function Competitions() {
                 <span className={`text-[11px] font-semibold rounded-md px-1.5 py-0.5 whitespace-nowrap ${t.tag}`}>{daysLeft(c.registration_deadline, now)} d left</span>
               </div>
               <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                <span className="font-semibold text-[15px] leading-snug line-clamp-2">
-                  <span className={`text-[11px] font-medium rounded-md px-1.5 py-0.5 mr-1.5 align-[2px] whitespace-nowrap ${t.tag}`}>{c.category}</span>
-                  {c.name}
-                </span>
+                <div className="flex items-start gap-2">
+                  <span className="flex-1 min-w-0 font-semibold text-[15px] leading-snug line-clamp-2">{c.name}</span>
+                  <span className={`shrink-0 mt-px text-[11px] font-medium rounded-md px-1.5 py-0.5 whitespace-nowrap ${t.tag}`}>{c.category}</span>
+                </div>
                 <div className="flex gap-1.5 flex-wrap items-center">
                   <span className={`rounded-[10px] px-2.5 py-1 text-xs ${t.tag}`}>Team {c.min_team_size === c.max_team_size ? c.max_team_size : `${c.min_team_size}–${c.max_team_size}`}</span>
                   {open > 0 && (
