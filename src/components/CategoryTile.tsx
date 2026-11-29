@@ -2,18 +2,18 @@ import type { Category } from "@/lib/types";
 import { IconBriefcase, IconCode, IconDoc, IconPalette } from "./Icons";
 
 // One look per category so the competition list is easy to scan.
-const LOOK: Record<Category, { Icon: typeof IconCode; cls: string; color: string }> = {
-  Tech: { Icon: IconCode, cls: "bg-ink", color: "#CEEC68" },
-  Business: { Icon: IconBriefcase, cls: "bg-lime", color: "#1E1E1E" },
-  Design: { Icon: IconPalette, cls: "bg-sand", color: "#1E1E1E" },
-  Essay: { Icon: IconDoc, cls: "bg-paper border-[1.5px] border-ink", color: "#1E1E1E" },
+export const CATEGORY_THEME: Record<Category, { Icon: typeof IconCode; card: string; tile: string; icon: string; tag: string; dark: boolean }> = {
+  Tech: { Icon: IconCode, card: "bg-ink text-white", tile: "bg-lime", icon: "#1E1E1E", tag: "bg-white/12 text-white", dark: true },
+  Business: { Icon: IconBriefcase, card: "bg-lime text-ink", tile: "bg-ink", icon: "#CEEC68", tag: "bg-white/60", dark: false },
+  Design: { Icon: IconPalette, card: "bg-card text-ink", tile: "bg-lime", icon: "#1E1E1E", tag: "bg-paper", dark: false },
+  Essay: { Icon: IconDoc, card: "bg-sand text-ink", tile: "bg-card", icon: "#1E1E1E", tag: "bg-card", dark: false },
 };
 
 export function CategoryTile({ category }: { category: Category }) {
-  const { Icon, cls, color } = LOOK[category] ?? LOOK.Tech;
+  const { Icon, tile, icon } = CATEGORY_THEME[category] ?? CATEGORY_THEME.Tech;
   return (
-    <span aria-hidden className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 self-start box-border ${cls}`}>
-      <Icon size={20} color={color} />
+    <span aria-hidden className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${tile}`}>
+      <Icon size={20} color={icon} />
     </span>
   );
 }
