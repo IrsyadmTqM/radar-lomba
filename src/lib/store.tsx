@@ -608,7 +608,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const updateCompetition = useCallback(
     (id: string, c: NewCompetition): Result => {
       const cur = db.competitions.find((x) => x.id === id);
-      if (!cur || !me || cur.added_by !== me.id) return { ok: false, error: "Only the person who added it can edit." };
+      // The person who added it can edit; admins can edit any competition.
+      if (!cur || !me || (cur.added_by !== me.id && me.role !== "admin")) return { ok: false, error: "Only the person who added it can edit." };
       if (c.name.trim().length < 3) return { ok: false, error: "Add the competition name." };
       if (!/^https?:\/\//.test(c.link.trim())) return { ok: false, error: "Add the official link (starting with https://)." };
       update((d) => {
@@ -623,7 +624,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const removeCompetition = useCallback(
     (id: string) => {
       update((d) => {
-        if (d.requests.some((r) => r.competition_id === id)) return { ok: false, error: "Teams already exist for this competition." };
+        const admin = d.profiles.find((p) => p.id === d.me)?.role === "admin";
+        const teams = d.requests.filter((r) => r.competition_id === id).map((r) => r.id);
+        // Students can only delete their own competition while it has no teams. Admins delete it with its teams.
+        if (teams.length && !admin) return;
+        d.requests = d.requests.filter((r) => !teams.includes(r.id));
+        d.members = d.members.filter((m) => !teams.includes(m.request_id));
+        d.invitations = d.invitations.filter((i) => !teams.includes(i.request_id));
         d.competitions = d.competitions.filter((c) => c.id !== id);
         d.saved = d.saved.filter((x) => x !== id);
       });

@@ -6,10 +6,12 @@ import { RewardTags, StudentLabel } from "./ui";
 
 /**
  * The competition card used on Home, Pick competition and Saved, so the list looks the same everywhere.
- * `note` replaces the tag row (e.g. "You're already in Team X"); `trailing` sits at the right edge, outside the link.
+ * `note` replaces the tag row (e.g. "You're already in Team X"); `extra` goes under it (admin status);
+ * `trailing` sits at the right edge, outside the link.
  */
-export function CompetitionCard({ c, now, href, open = 0, note, trailing, dim }: { c: Competition; now: number; href: string; open?: number; note?: React.ReactNode; trailing?: React.ReactNode; dim?: boolean }) {
+export function CompetitionCard({ c, now, href, open = 0, note, extra, trailing, dim }: { c: Competition; now: number; href: string; open?: number; note?: React.ReactNode; extra?: React.ReactNode; trailing?: React.ReactNode; dim?: boolean }) {
   const t = CATEGORY_THEME[c.category] ?? CATEGORY_THEME.Others;
+  const left = daysLeft(c.registration_deadline, now);
   const size = c.min_team_size === c.max_team_size ? c.max_team_size : `${c.min_team_size}–${c.max_team_size}`;
   return (
     <div className={`rounded-[20px] flex items-center ${t.card} ${dim ? "opacity-60" : ""}`}>
@@ -22,7 +24,7 @@ export function CompetitionCard({ c, now, href, open = 0, note, trailing, dim }:
           ) : (
             <CategoryTile category={c.category} />
           )}
-          <span className={`text-[11px] font-semibold rounded-md px-1.5 py-0.5 whitespace-nowrap ${t.tag}`}>{daysLeft(c.registration_deadline, now)} d left</span>
+          <span className={`text-[11px] font-semibold rounded-md px-1.5 py-0.5 whitespace-nowrap ${t.tag}`}>{left < 0 ? "Closed" : `${left} d left`}</span>
         </div>
         <div className="flex-1 flex flex-col gap-1.5 min-w-0">
           <div className="flex items-start gap-2">
@@ -42,6 +44,7 @@ export function CompetitionCard({ c, now, href, open = 0, note, trailing, dim }:
               {c.rewards[0] && <RewardTags rewards={c.rewards} max={1} tone={t.dark ? "lime" : "ink"} />}
             </div>
           )}
+          {extra}
         </div>
       </Link>
       {trailing && <div className="pr-2 shrink-0">{trailing}</div>}
