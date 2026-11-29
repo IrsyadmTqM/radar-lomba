@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { daysLeft, isPast, useStore } from "@/lib/store";
 import { CATEGORIES } from "@/lib/types";
+import { CategoryTile } from "@/components/CategoryTile";
 import { BottomNav } from "@/components/BottomNav";
 import { IconBookmark, IconPlus, IconSearch } from "@/components/Icons";
 import { InfoTag, RewardTags, SectionTitle, StudentLabel } from "@/components/ui";
@@ -108,9 +109,11 @@ export default function Competitions() {
       <div className="flex flex-col gap-2.5">
         {rest.map(({ c, open }) => (
           <Link key={c.id} href={`/competitions/${c.id}`} className="no-underline text-ink bg-card rounded-[20px] p-3.5 flex items-center gap-3">
-            {c.poster && (
+            {c.poster ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={c.poster} alt="" className="w-11 h-11 rounded-[14px] object-cover shrink-0 self-start" />
+            ) : (
+              <CategoryTile category={c.category} />
             )}
             <div className="flex-1 flex flex-col gap-1.5 min-w-0">
               <span className="font-semibold text-[15px] truncate">{c.name}</span>
@@ -120,6 +123,10 @@ export default function Competitions() {
                 {c.student_added && <StudentLabel />}
                 {c.rewards[0] && <RewardTags rewards={c.rewards} max={1} />}
               </div>
+              <span className={`text-xs flex items-center gap-1.5 ${open ? "text-ink font-semibold" : "text-muted"}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${open ? "bg-lime-dark" : "bg-mist"}`} />
+                {open ? `${open} team${open === 1 ? "" : "s"} looking for members` : "No teams yet. Be the first"}
+              </span>
             </div>
             <span className="text-xs bg-paper rounded-lg px-2 py-1.5 shrink-0 self-start">{daysLeft(c.registration_deadline, now)} d</span>
           </Link>
