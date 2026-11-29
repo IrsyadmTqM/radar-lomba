@@ -1,5 +1,6 @@
 "use client";
 
+import { groupLinkLabel } from "@/lib/types";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { daysLeft, useStore } from "@/lib/store";
@@ -25,7 +26,7 @@ export default function TeamReady() {
         </span>
         <h1 className="m-0 text-[32px] leading-[1.1] font-extrabold">Your team is ready</h1>
         <p className="m-0 text-[15px] leading-normal text-muted">
-          Everyone accepted. Join the team WhatsApp group and register before the deadline in {left} day{left === 1 ? "" : "s"}.
+          Everyone accepted. Join the team group and register before the deadline in {left} day{left === 1 ? "" : "s"}.
         </p>
       </div>
       <div className="flex flex-col gap-2.5">
@@ -37,10 +38,10 @@ export default function TeamReady() {
         </Link>
         {r.group_link ? (
           <a href={r.group_link} target="_blank" rel="noreferrer" className="h-[52px] rounded-[18px] bg-card text-ink no-underline flex items-center justify-center gap-2 font-bold text-[15px]">
-            <IconChat size={18} /> Join team WhatsApp
+            <IconChat size={18} /> Join {groupLinkLabel(r.group_link).replace("Team ", "team ")}
           </a>
         ) : (
-          <span className="text-center text-[13px] text-muted">The owner can add the team WhatsApp link on the team page.</span>
+          <span className="text-center text-[13px] text-muted">The owner can add the team group link (WhatsApp, Telegram or Discord) in Edit team.</span>
         )}
       </div>
     </main>

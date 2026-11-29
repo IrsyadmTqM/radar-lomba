@@ -3,7 +3,8 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { MAX, SKILLS, WA_GROUP_RE } from "@/lib/types";
+import { GROUP_LINK_RE, MAX, SKILLS } from "@/lib/types";
+import { QuestionsEditor, cleanQuestions } from "@/components/TeamQuestions";
 import { BackButton, Field, FormAlert, Gone, PrimaryArrowButton, TogglePill, inputCls, teamIconSrc, textareaCls, useDirty, useFormError, useSubmitState } from "@/components/ui";
 
 export default function EditTeam() {
@@ -16,9 +17,10 @@ export default function EditTeam() {
   const [needed, setNeeded] = useState<string[]>(r?.needed_roles ?? []);
   const [desc, setDesc] = useState(r?.description ?? "");
   const [groupLink, setGroupLink] = useState(r?.group_link ?? "");
+  const [questions, setQuestions] = useState<string[]>(r?.questions ?? []);
   const { error, nonce, setError, clear, invalid } = useFormError();
   const submit = useSubmitState();
-  const dirty = useDirty({ title: title.trim(), icon, needed, desc: desc.trim(), groupLink: groupLink.trim() }, { title: r?.title, icon: r?.icon_id, needed: r?.needed_roles, desc: r?.description, groupLink: r?.group_link });
+  const dirty = useDirty({ title: title.trim(), icon, needed, desc: desc.trim(), groupLink: groupLink.trim(), questions: cleanQuestions(questions) }, { title: r?.title, icon: r?.icon_id, needed: r?.needed_roles, desc: r?.description, groupLink: r?.group_link, questions: r?.questions ?? [] });
 
   if (!r) return <Gone title="This team was deleted" body="Everyone left, so the team no longer exists." href="/teams" label="Back to My teams" />;
   if (!me || r.owner_id !== me.id) return null;
@@ -27,10 +29,9 @@ export default function EditTeam() {
   async function save() {
     if (title.trim().length < 3) return setError("Give your team a name.", "title");
     if (!needed.length) return setError("Pick at least one role you need.", "roles");
-    if (!groupLink.trim()) return setError("Add your team's WhatsApp group link.", "group");
-    if (!WA_GROUP_RE.test(groupLink.trim())) return setError("Paste a WhatsApp group invite link (https://chat.whatsapp.com/...).", "group");
+    if (groupLink.trim() && !GROUP_LINK_RE.test(groupLink.trim())) return setError("Paste a WhatsApp, Telegram or Discord invite link (https://chat.whatsapp.com/..., https://t.me/..., https://discord.gg/...).", "group");
     clear();
-    if (await submit.run(() => updateRequest(r!.id, { title: title.trim(), icon_id: icon, needed_roles: needed, description: desc.trim(), group_link: groupLink.trim() }))) {
+    if (await submit.run(() => updateRequest(r!.id, { title: title.trim(), icon_id: icon, needed_roles: needed, description: desc.trim(), group_link: groupLink.trim(), questions: cleanQuestions(questions) }))) {
       showToast("Team updated");
       router.push(`/teams/${r!.id}`);
     }
@@ -73,8 +74,9 @@ export default function EditTeam() {
       <Field label="What are you building?">
         <textarea value={desc} maxLength={MAX.teamDesc} onChange={(e) => setDesc(e.target.value)} className={textareaCls} />
       </Field>
-      <Field label="Team WhatsApp group link" hint="Only members see it.">
-        <input name="group" aria-invalid={invalid("group")} maxLength={MAX.link} value={groupLink} onChange={(e) => setGroupLink(e.target.value)} placeholder="https://chat.whatsapp.com/..." inputMode="url" className={inputCls} />
+      <QuestionsEditor value={questions} onChange={setQuestions} />
+      <Field label="Team group link (optional)" hint="WhatsApp, Telegram or Discord invite link. Only members see it.">
+        <input name="group" aria-invalid={invalid("group")} maxLength={MAX.link} value={groupLink} onChange={(e) => setGroupLink(e.target.value)} placeholder="https://chat.whatsapp.com/... or t.me/... or discord.gg/..." inputMode="url" className={inputCls} />
       </Field>
       <FormAlert message={error} nonce={nonce} />
       <div className="mt-auto flex flex-col gap-2">

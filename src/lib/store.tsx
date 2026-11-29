@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { makeSeed } from "./seed";
 import { IMPORTED_COMPETITIONS } from "./competitions";
 import type { Competition, DB, Goal, Invitation, PortfolioItem, Profile, TeamRequest } from "./types";
+import { MAX } from "./types";
 import { freeHours, isClosed, joinBlocker, teamInCompetition } from "./matching";
 
 /*
@@ -31,9 +32,10 @@ export type NewRequest = {
   goal: Goal;
   description: string;
   group_link: string;
+  questions: string[];
 };
 
-type RequestPatch = Partial<Pick<TeamRequest, "title" | "icon_id" | "needed_roles" | "description" | "min_hours_per_week" | "group_link">>;
+type RequestPatch = Partial<Pick<TeamRequest, "title" | "icon_id" | "needed_roles" | "description" | "min_hours_per_week" | "group_link" | "questions">>;
 
 export type NewCompetition = Omit<Competition, "id" | "added_by" | "student_added" | "hidden">;
 
@@ -48,8 +50,8 @@ type Store = {
   updateProfile: (p: Partial<NewProfile>) => void;
   createRequest: (r: NewRequest) => Result;
   sendInvite: (requestId: string, toId: string, roles: string[], message: string) => Result;
-  sendJoin: (requestId: string, roles: string[], message: string) => Result;
-  respond: (invitationId: string, accept: boolean) => Result;
+  sendJoin: (requestId: string, roles: string[], message: string, answers?: string[]) => Result;
+  respond: (invitationId: string, accept: boolean, answers?: string[]) => Result;
   setStatus: (requestId: string, status: TeamRequest["status"]) => void;
   setGroupLink: (requestId: string, link: string) => void;
   updateRequest: (requestId: string, patch: RequestPatch) => void;
@@ -116,6 +118,16 @@ function migrate(raw: DB & { version: number }): DB | null {
 
 function nameOf(db: DB, id: string) {
   return db.profiles.find((p) => p.id === id)?.full_name ?? "Someone";
+}
+
+/** Demo profiles answer team questions with short, plausible lines. */
+function demoAnswers(questions: string[], p: Profile, roles: string[]): string[] {
+  return questions.map((q) => {
+    if (/tool|stack|software|app/i.test(q)) return `For ${roles.join(" and ") || p.skills[0]} I use what the team prefers. ${p.bio}`.slice(0, MAX.answer);
+    if (/online|offline|person|meet/i.test(q)) return "Both work for me. Online on weekdays, meeting in person on weekends.";
+    if (/why/i.test(q)) return { just_experience: "I want the experience", finalist: "I want to reach the finals", win: "I want to win" }[p.commitment_goal] + " and add it to my portfolio.";
+    return p.bio.slice(0, MAX.answer) || "Happy to talk more once we're in the team.";
+  });
 }
 
 function applyAnswer(db: DB, inv: Invitation, accept: boolean): Result {
@@ -279,6 +291,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         for (const d of due) {
           const inv = draft.invitations.find((x) => x.id === d.id)!;
           inv.auto_answer_at = undefined;
+          const r = draft.requests.find((x) => x.id === inv.request_id);
+          const who = draft.profiles.find((p) => p.id === inv.to_id);
+          if (inv.type === "invite" && r?.questions?.length && who) inv.answers = demoAnswers(r.questions, who, inv.roles);
           applyAnswer(draft, inv, true);
         }
         return draft;
@@ -336,6 +351,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           goal: r.goal,
           description: r.description,
           group_link: r.group_link,
+          questions: r.questions.length ? r.questions : undefined,
           status: "open",
           created_at: Date.now(),
         });
@@ -360,6 +376,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             type: "join",
             roles,
             message: `Hi, I'm ${asker.full_name.split(" ")[0]}, ${asker.major} ${asker.entry_year}. I can cover ${roles.join(" and ")}. ${asker.bio} I have ${freeHours(d, asker.id)} h/week free.`,
+            answers: r.questions.length ? demoAnswers(r.questions, asker, roles) : undefined,
             status: "pending",
             created_at: Date.now() + 6000,
           });
@@ -401,11 +418,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const sendJoin = useCallback(
-    (requestId: string, roles: string[], message: string): Result => {
+    (requestId: string, roles: string[], message: string, answers: string[] = []): Result => {
       if (!me) return { ok: false, error: "Create your profile first." };
       const r = db.requests.find((x) => x.id === requestId);
       if (!r) return { ok: false, error: "Team not found." };
       if (!roles.length) return { ok: false, error: "Pick at least one role." };
+      if ((r.questions ?? []).some((_, i) => !(answers[i] ?? "").trim())) return { ok: false, error: "Answer the team's questions." };
       if (message.trim().length < 20) return { ok: false, error: "Write a short intro (at least 20 characters)." };
       const blocker = joinBlocker(db, r, me.id);
       if (blocker) return { ok: false, error: blocker };
@@ -421,6 +439,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           type: "join",
           roles,
           message: message.trim().slice(0, 300),
+          answers: r.questions?.length ? answers.map((a) => a.trim().slice(0, MAX.answer)) : undefined,
           status: "pending",
           created_at: Date.now(),
           auto_answer_at: owner?.is_demo ? Date.now() + DEMO_DELAY_MS + 1000 : undefined,
@@ -432,11 +451,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const respond = useCallback(
-    (invitationId: string, accept: boolean): Result => {
+    (invitationId: string, accept: boolean, answers: string[] = []): Result => {
       const inv = db.invitations.find((i) => i.id === invitationId);
       if (!inv || inv.status !== "pending") return { ok: false, error: "This invitation is no longer pending." };
       if (accept) {
         const r = db.requests.find((x) => x.id === inv.request_id);
+        if (inv.type === "invite" && (r?.questions ?? []).some((_, i) => !(answers[i] ?? "").trim())) return { ok: false, error: "Answer the team's questions first." };
         const personId = inv.type === "invite" ? inv.to_id : inv.from_id;
         const blocker = r ? joinBlocker(db, r, personId) : "Team not found.";
         if (blocker) {
@@ -449,6 +469,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       update((d) => {
         const x = d.invitations.find((i) => i.id === invitationId)!;
+        if (accept && x.type === "invite" && answers.length) x.answers = answers.map((a) => a.trim().slice(0, MAX.answer));
         applyAnswer(d, x, accept);
       });
       return { ok: true, id: inv.request_id };
