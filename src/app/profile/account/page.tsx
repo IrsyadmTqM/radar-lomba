@@ -69,9 +69,7 @@ export default function Account() {
       </div>
 
       <Section title="Email">
-        <Field label="Email">
-          <input type="email" name="email" maxLength={MAX.email} aria-invalid={invalid("email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={inputCls} />
-        </Field>
+        <input type="email" name="email" aria-label="Email" maxLength={MAX.email} aria-invalid={invalid("email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={inputCls} />
       </Section>
 
       <Section title="Contacts" hint="Only your teammates see these.">

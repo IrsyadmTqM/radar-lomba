@@ -40,3 +40,12 @@ export const IconCode = make(<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />)
 export const IconBriefcase = make(<><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></>);
 export const IconPalette = make(<><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 5.9 17.5 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7" r="1" /><circle cx="15" cy="7" r="1" /></>);
 export const IconDoc = make(<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></>);
+export const IconFilm = make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4" /></>);
+export const IconMic = make(<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>);
+export const IconMoon = make(<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />);
+export const IconScale = make(<><path d="M12 4v16M7 20h10M5 7h14" /><path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z" /></>);
+export const IconGrid = make(<><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>);
+// Simple marks for the team group apps (WhatsApp, Telegram, Discord).
+export const IconWhatsApp = make(<><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z" /><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8a4.5 4.5 0 0 1-2.3-2.3l.8-1-1-2z" /></>);
+export const IconTelegram = make(<path d="M21 4L3 11l6 2.5M21 4l-3 16-9-6.5M21 4L9 13.5V19l3-3.2" />);
+export const IconDiscord = make(<><path d="M8 5.5c-1.7.3-3.2.9-4.5 1.8C2 10.5 1.6 13.6 2 16.7 3.6 18 5.2 18.7 6.8 19.2l1.2-1.9M16 5.5c1.7.3 3.2.9 4.5 1.8 1.5 3.2 1.9 6.3 1.5 9.4-1.6 1.3-3.2 2-4.8 2.5L16 17.3" /><path d="M6.5 16c3.6 1.6 7.4 1.6 11 0M8 5.5l.6 1.3a12 12 0 0 1 6.8 0L16 5.5" /><circle cx="9" cy="12.5" r="1.2" /><circle cx="15" cy="12.5" r="1.2" /></>);

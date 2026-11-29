@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { RolePicker } from "@/components/RolePicker";
 import { useStore } from "@/lib/store";
 import { freeHours, usedHours } from "@/lib/matching";
-import { GOAL_OPTIONS, SKILLS } from "@/lib/types";
+import { GOAL_OPTIONS } from "@/lib/types";
 import { BottomNav } from "@/components/BottomNav";
-import { Avatar, ConfirmModal, ContactList, TogglePill } from "@/components/ui";
+import { Avatar, Chip, ConfirmModal, ContactList } from "@/components/ui";
 import { contactLinks } from "@/lib/contacts";
 import { IconPencil, IconPlus } from "@/components/Icons";
 import { PortfolioList } from "@/components/PortfolioList";
@@ -17,6 +18,7 @@ export default function Profile() {
   const router = useRouter();
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [editRoles, setEditRoles] = useState(false);
   if (!me) return null;
 
   const used = usedHours(db, me.id);
@@ -69,15 +71,23 @@ export default function Profile() {
         </span>
       </div>
 
+      {/* Roles: show what's picked; the full grouped list opens only when editing. */}
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold">Roles</span>
-        <div className="flex flex-wrap gap-2">
-          {SKILLS.map((s) => (
-            <TogglePill key={s} on={me.skills.includes(s)} onClick={() => toggleSkill(s)}>
-              {s}
-            </TogglePill>
-          ))}
+        <div className="flex items-center justify-between">
+          <span className="text-[13px] font-semibold">Roles</span>
+          <button type="button" onClick={() => setEditRoles((v) => !v)} className="text-[13px] font-semibold underline">
+            {editRoles ? "Done" : "Edit roles"}
+          </button>
         </div>
+        {editRoles ? (
+          <div className="flex flex-col gap-3">
+            <RolePicker value={me.skills} onToggle={toggleSkill} />
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {me.skills.length ? me.skills.map((s) => <Chip key={s} tone="lime">{s}</Chip>) : <span className="text-sm text-muted">No roles yet.</span>}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

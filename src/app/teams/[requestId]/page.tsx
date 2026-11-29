@@ -6,9 +6,15 @@ import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { BottomNav } from "@/components/BottomNav";
 import { joinBlocker } from "@/lib/matching";
-import { groupLinkLabel } from "@/lib/types";
+import { groupLinkApp } from "@/lib/types";
 import { Avatar, BackButton, ConfirmModal, DemoTag, Gone, SectionTitle, TeamIcon } from "@/components/ui";
-import { IconBack, IconChat, IconExternal, IconPlus, IconSearch } from "@/components/Icons";
+import { IconBack, IconChat, IconDiscord, IconExternal, IconPlus, IconSearch, IconTelegram, IconWhatsApp } from "@/components/Icons";
+
+const GROUP_APPS = {
+  whatsapp: { title: "WhatsApp group", Icon: IconWhatsApp, bg: "#25D366" },
+  telegram: { title: "Telegram group", Icon: IconTelegram, bg: "#229ED9" },
+  discord: { title: "Discord server", Icon: IconDiscord, bg: "#5865F2" },
+} as const;
 
 export default function TeamPage() {
   const { requestId } = useParams<{ requestId: string }>();
@@ -39,6 +45,9 @@ export default function TeamPage() {
 
   const blocker = isMember ? null : joinBlocker(db, r, me.id);
   const requested = db.invitations.some((i) => i.request_id === r.id && i.from_id === me.id && i.status === "pending");
+  // Detect the app from the link so the card shows the right icon and name.
+  const app = r.group_link ? groupLinkApp(r.group_link) : null;
+  const GroupIcon = app ? GROUP_APPS[app].Icon : IconChat;
   const btn = "flex-1 min-w-[45%] h-11 rounded-[14px] bg-card text-ink no-underline flex items-center justify-center gap-2 font-semibold text-sm";
 
   return (
@@ -74,11 +83,6 @@ export default function TeamPage() {
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {isMember && r.group_link && (
-            <a href={r.group_link} target="_blank" rel="noreferrer" className={`${btn} !bg-ink !text-white`}>
-              <IconChat size={18} /> {groupLinkLabel(r.group_link)}
-            </a>
-          )}
           <a href={c.link} target="_blank" rel="noreferrer" className={btn}>
             <IconExternal size={18} /> Official site
           </a>
@@ -88,12 +92,37 @@ export default function TeamPage() {
             </Link>
           )}
         </div>
-        {isOwner && !r.group_link && (
-          <Link href={`/teams/${r.id}/edit`} className="h-11 rounded-[14px] border-[1.5px] border-dashed border-ink text-ink no-underline flex items-center justify-center text-sm font-semibold">
-            Add a team group link (WhatsApp, Telegram or Discord)
-          </Link>
-        )}
       </div>
+
+      {/* Team chat: one place for the group link, whether it's set or not. Members only. */}
+      {isMember && (
+        <div className="bg-card rounded-[22px] p-3.5 flex items-center gap-3">
+          {app ? (
+            <span aria-hidden className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0" style={{ background: GROUP_APPS[app].bg }}>
+              <GroupIcon size={20} color="#FFFFFF" />
+            </span>
+          ) : (
+            <span aria-hidden className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 bg-paper">
+              <IconChat size={20} color="#686961" />
+            </span>
+          )}
+          <div className="flex-1 min-w-0 flex flex-col">
+            <span className="text-sm font-semibold">{app ? GROUP_APPS[app].title : "Team chat"}</span>
+            <span className="text-xs text-muted">{r.group_link ? "Only members see this link" : isOwner ? "No group link yet" : "Waiting for the owner to add a link"}</span>
+          </div>
+          {r.group_link ? (
+            <a href={r.group_link} target="_blank" rel="noreferrer" className="h-9 px-3.5 rounded-xl bg-ink text-white no-underline flex items-center gap-1.5 text-[13px] font-semibold shrink-0">
+              Open <IconExternal size={14} />
+            </a>
+          ) : (
+            isOwner && (
+              <Link href={`/teams/${r.id}/edit`} className="h-9 px-3.5 rounded-xl bg-lime text-ink no-underline flex items-center gap-1.5 text-[13px] font-semibold shrink-0">
+                <IconPlus size={14} strokeWidth={2.4} /> Add link
+              </Link>
+            )
+          )}
+        </div>
+      )}
 
       {isOwner && (
         <Link href={`/teams/${r.id}/edit`} className="self-start no-underline text-ink bg-card rounded-xl h-10 px-4 flex items-center font-semibold text-sm">

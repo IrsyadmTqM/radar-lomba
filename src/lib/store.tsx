@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { makeSeed } from "./seed";
 import { IMPORTED_COMPETITIONS } from "./competitions";
 import type { Competition, DB, Goal, Invitation, PortfolioItem, Profile, TeamRequest } from "./types";
-import { MAX } from "./types";
+import { CATEGORIES, MAX } from "./types";
 import { freeHours, isClosed, joinBlocker, teamInCompetition } from "./matching";
 
 /*
@@ -95,8 +95,8 @@ function dropTeamIfEmpty(db: DB, requestId: string) {
 
 /** v3 stored one free-text `contact`; v4 splits it into WhatsApp / Instagram / LinkedIn. */
 function migrate(raw: DB & { version: number }): DB | null {
-  if (raw.version === 5) return raw;
-  if (raw.version !== 3 && raw.version !== 4) return null;
+  if (raw.version === 6) return raw;
+  if (raw.version < 3 || raw.version > 5) return null;
   let db: DB = raw;
   if (raw.version === 3) {
     const profiles = raw.profiles.map((p) => {
@@ -107,13 +107,17 @@ function migrate(raw: DB & { version: number }): DB | null {
     });
     db = { ...db, profiles };
   }
-  // v5: imported competitions translated to English; swap in the new text, keep everything else.
+  // v5: imported competitions translated to English. v6: 9 categories instead of 4.
+  // Swap in the new text and category, keep everything else.
   const fresh = new Map(IMPORTED_COMPETITIONS.map((c) => [c.id, c]));
+  const known = new Set<string>(CATEGORIES);
   const competitions = db.competitions.map((c) => {
     const f = fresh.get(c.id);
-    return f ? { ...c, name: f.name, organizer: f.organizer, requirements: f.requirements, rewards: f.rewards } : c;
+    if (f) return { ...c, name: f.name, organizer: f.organizer, requirements: f.requirements, rewards: f.rewards, category: f.category };
+    if (known.has(c.category)) return c;
+    return { ...c, category: (c.category as string) === "Essay" ? "Writing & research" : "Others" } as typeof c;
   });
-  return { ...db, version: 5, competitions };
+  return { ...db, version: 6, competitions };
 }
 
 function nameOf(db: DB, id: string) {
