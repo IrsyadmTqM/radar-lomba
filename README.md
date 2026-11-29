@@ -76,8 +76,9 @@ Open **https://radar-lomba.vercel.app** on your phone.
 - **Account settings** (email, password, contacts, delete account) and confirmation popups for risky actions.
 
 **Admin (demo)**
-- `/admin` lists competitions in two tabs: **Official** (remove) and **Added by students** (hide or unhide, with a "Possible duplicate" flag).
-- `/admin/new` adds an official competition. Admins cannot open student pages and students cannot open `/admin`.
+- `/admin` lists competitions with the same cards as Home, in two tabs (**Official** and **Added by students**), with search and flags for hidden and possible duplicate entries.
+- Full CRUD: add an official competition (`/admin/new`), open one to see its details and teams, edit any competition, hide or show it to students, and delete it (its teams are deleted too, after a confirmation).
+- Admins cannot open student pages and students cannot open `/admin`.
 
 ## What we changed after the user test
 
