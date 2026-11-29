@@ -35,6 +35,8 @@ export default function InvitationDetail() {
   const questions = r.questions ?? [];
   const pending = inv.status === "pending";
   const needsAnswers = received && pending && inv.type === "invite" && questions.length > 0;
+  // Owner reviewing a join request: one profile section, then the answers.
+  const ownerReview = received && inv.type === "join";
   const days = daysLeft(c.registration_deadline, now);
 
   function answer(accept: boolean) {
@@ -56,7 +58,7 @@ export default function InvitationDetail() {
     }
   }
 
-  const heading = received ? (inv.type === "invite" ? `${r.title} invited you` : `${student?.full_name ?? "Someone"} wants to join`) : inv.type === "invite" ? `You invited ${student?.full_name ?? "someone"}` : `You asked to join ${r.title}`;
+  const heading = received ? (inv.type === "invite" ? `${r.title} invited you` : `${student?.full_name ?? "Someone"} wants to join ${r.title}`) : inv.type === "invite" ? `You invited ${student?.full_name ?? "someone"}` : `You asked to join ${r.title}`;
 
   return (
     <main className={`min-h-dvh px-5 pt-7 flex flex-col gap-4 ${received && pending ? "pb-32" : "pb-8"}`}>
@@ -103,60 +105,68 @@ export default function InvitationDetail() {
           <Link href={`/users/${student.id}`} className="self-start h-9 px-3.5 rounded-xl bg-paper text-ink no-underline flex items-center text-[13px] font-semibold">
             View full profile
           </Link>
+          {ownerReview && questions.length > 0 && (
+            <div className="flex flex-col gap-2 pt-1 border-t border-sand mt-1">
+              <span className="text-[13px] font-semibold pt-3">Their answers</span>
+              {inv.answers?.length ? <AnswersList questions={questions} answers={inv.answers} /> : <span className="text-sm text-muted">No answers.</span>}
+            </div>
+          )}
         </section>
       )}
 
       {/* The team. */}
-      <section className="bg-card rounded-[22px] p-4 flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <TeamIcon id={r.icon_id} size={52} radius={16} alt={r.title} />
-          <div className="flex-1 flex flex-col min-w-0">
-            <span className="text-base font-bold">{r.title}</span>
-            <span className="text-[13px] text-muted">
-              {c.name} · {days > 0 ? `${days} d left to register` : "closes today"}
-            </span>
+      {!ownerReview && (
+        <section className="bg-card rounded-[22px] p-4 flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <TeamIcon id={r.icon_id} size={52} radius={16} alt={r.title} />
+            <div className="flex-1 flex flex-col min-w-0">
+              <span className="text-base font-bold">{r.title}</span>
+              <span className="text-[13px] text-muted">
+                {c.name} · {days > 0 ? `${days} d left to register` : "closes today"}
+              </span>
+            </div>
           </div>
-        </div>
-        {r.description && <p className="m-0 text-sm leading-normal">{r.description}</p>}
-        <div className="grid grid-cols-2 gap-2 text-[13px]">
-          <Fact label={inv.type === "invite" ? "Invited as" : "Joining as"} value={inv.roles.join(", ")} />
-          <Fact label="Goal" value={GOAL_OPTIONS.find((g) => g.value === r.goal)?.title ?? r.goal} />
-          <Fact label="Minimum time" value={`${r.min_hours_per_week} h/week`} />
-          <Fact label="Team size" value={`${members.length} of ${c.max_team_size ?? 4}`} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold">Members</span>
-          {members.map((m) => {
-            const p = person(m.profile_id);
-            if (!p) return null;
-            return (
-              <div key={m.profile_id} className="flex items-center gap-2.5">
-                <Avatar id={p.avatar_id} size={32} radius={10} alt={p.full_name} />
-                <span className="text-sm flex-1 min-w-0 truncate">
-                  {p.full_name}
-                  {p.id === r.owner_id && <span className="text-muted"> · owner</span>}
-                </span>
-                <span className="text-xs text-muted">{m.roles.join(", ")}</span>
-              </div>
-            );
-          })}
-        </div>
-        {received && inv.type === "invite" && me && (
-          <span className="text-xs text-muted">You have {freeHours(db, me.id)} h/week free. Contact details stay hidden until you accept.</span>
-        )}
-        <Link href={`/competitions/${c.id}`} className="self-start h-9 px-3.5 rounded-xl bg-paper text-ink no-underline flex items-center text-[13px] font-semibold">
-          View competition
-        </Link>
-      </section>
+          {r.description && <p className="m-0 text-sm leading-normal">{r.description}</p>}
+          <div className="grid grid-cols-2 gap-2 text-[13px]">
+            <Fact label={inv.type === "invite" ? "Invited as" : "Joining as"} value={inv.roles.join(", ")} />
+            <Fact label="Goal" value={GOAL_OPTIONS.find((g) => g.value === r.goal)?.title ?? r.goal} />
+            <Fact label="Minimum time" value={`${r.min_hours_per_week} h/week`} />
+            <Fact label="Team size" value={`${members.length} of ${c.max_team_size ?? 4}`} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-semibold">Members</span>
+            {members.map((m) => {
+              const p = person(m.profile_id);
+              if (!p) return null;
+              return (
+                <div key={m.profile_id} className="flex items-center gap-2.5">
+                  <Avatar id={p.avatar_id} size={32} radius={10} alt={p.full_name} />
+                  <span className="text-sm flex-1 min-w-0 truncate">
+                    {p.full_name}
+                    {p.id === r.owner_id && <span className="text-muted"> · owner</span>}
+                  </span>
+                  <span className="text-xs text-muted">{m.roles.join(", ")}</span>
+                </div>
+              );
+            })}
+          </div>
+          {received && inv.type === "invite" && me && (
+            <span className="text-xs text-muted">You have {freeHours(db, me.id)} h/week free. Contact details stay hidden until you accept.</span>
+          )}
+          <Link href={`/competitions/${c.id}`} className="self-start h-9 px-3.5 rounded-xl bg-paper text-ink no-underline flex items-center text-[13px] font-semibold">
+            View competition
+          </Link>
+        </section>
+      )}
 
-      {inv.message && (
+      {inv.message && !ownerReview && (
         <section className="flex flex-col gap-1.5">
           <span className="text-[13px] font-semibold">Message{received ? ` from ${person(inv.from_id)?.full_name ?? "them"}` : ""}</span>
           <p className="m-0 bg-card rounded-2xl p-3.5 text-sm leading-normal">&ldquo;{inv.message}&rdquo;</p>
         </section>
       )}
 
-      {questions.length > 0 && (
+      {questions.length > 0 && !ownerReview && (
         <section className="flex flex-col gap-1.5">
           {!needsAnswers && <span className="text-[13px] font-semibold">The team asks</span>}
           {needsAnswers ? (
