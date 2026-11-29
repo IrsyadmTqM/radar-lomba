@@ -83,17 +83,7 @@ export default function NewTeam() {
           </button>
         )}
         <div className="flex flex-col">
-          <span className="text-xs text-muted">
-            Step {step} of 3 · {c.name}
-            {step === 2 && (
-              <>
-                {" · "}
-                <Link href="/teams/new" className="text-ink underline">
-                  Change
-                </Link>
-              </>
-            )}
-          </span>
+          <span className="text-xs text-muted">Create a team · Step {step} of 3</span>
           <h1 className="m-0 text-[22px] font-bold">{step === 2 ? "Your team" : "Extras (optional)"}</h1>
         </div>
       </div>
@@ -102,6 +92,17 @@ export default function NewTeam() {
           <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= step ? "bg-ink" : "bg-sand"}`} />
         ))}
       </div>
+      <span className="text-[13px] text-muted -mt-2">
+        For <span className="text-ink font-semibold">{c.name}</span>
+        {step === 2 && (
+          <>
+            {" · "}
+            <Link href="/teams/new" className="text-ink underline">
+              Change
+            </Link>
+          </>
+        )}
+      </span>
 
       {step === 2 && (
         <>

@@ -26,6 +26,8 @@
   --animate-step-back: step-back 0.3s var(--ease-out-soft);
   --animate-shake: shake 0.38s ease-in-out;
   --animate-drop: drop 0.3s var(--ease-out-soft);
+  --animate-spin-idle: spin-idle 4s var(--ease-out-soft) 1.5s infinite;
+  --animate-spin-once: spin-once 0.45s var(--ease-out-soft);
 }
 
 /* Always reserve the scrollbar's space, so the centred phone column doesn't
@@ -225,6 +227,29 @@ input[type="range"]:active {
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+/* Centre + on Home: rests, then one full turn every 4 s. */
+@keyframes spin-idle {
+  0%,
+  80% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-once {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(0.9);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
   }
 }
 
