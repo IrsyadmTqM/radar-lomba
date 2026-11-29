@@ -97,9 +97,12 @@ export default function Competitions() {
             <span className="bg-card rounded-[10px] px-2.5 py-1 text-xs">
               Team {first.c.min_team_size === first.c.max_team_size ? first.c.max_team_size : `${first.c.min_team_size}–${first.c.max_team_size}`}
             </span>
-            <span className="bg-card rounded-[10px] px-2.5 py-1 text-xs">
-              {first.open} team{first.open === 1 ? "" : "s"} looking
-            </span>
+            {first.open > 0 && (
+              <span className="bg-card rounded-[10px] px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime-dark" />
+                {first.open} team{first.open === 1 ? "" : "s"} looking
+              </span>
+            )}
             {first.c.student_added && <StudentLabel />}
             {first.c.rewards[0] && <RewardTags rewards={first.c.rewards} max={1} />}
           </div>
@@ -126,13 +129,15 @@ export default function Competitions() {
                 <div className="flex gap-1.5 flex-wrap items-center">
                   <span className={`rounded-[10px] px-2.5 py-1 text-xs ${t.tag}`}>{c.category}</span>
                   <span className={`rounded-[10px] px-2.5 py-1 text-xs ${t.tag}`}>Team {c.min_team_size === c.max_team_size ? c.max_team_size : `${c.min_team_size}–${c.max_team_size}`}</span>
+                  {open > 0 && (
+                    <span className={`rounded-[10px] px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 ${t.tag}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${t.dark ? "bg-lime" : "bg-lime-dark"}`} />
+                      {open} team{open === 1 ? "" : "s"} looking
+                    </span>
+                  )}
                   {c.student_added && <StudentLabel />}
                   {c.rewards[0] && <RewardTags rewards={c.rewards} max={1} tone={t.dark ? "lime" : "ink"} />}
                 </div>
-                <span className={`text-xs flex items-center gap-1.5 ${open ? "font-semibold" : "opacity-70"}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${open ? (t.dark ? "bg-lime" : "bg-lime-dark") : "bg-current opacity-50"}`} />
-                  {open ? `${open} team${open === 1 ? "" : "s"} looking for members` : "No teams yet. Be the first"}
-                </span>
               </div>
             </Link>
           );
