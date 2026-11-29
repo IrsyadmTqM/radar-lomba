@@ -105,10 +105,15 @@ export default function MyTeams() {
       {teams.length === 0 && (
         <div className="bg-card rounded-[22px] p-6 text-center flex flex-col gap-2 items-center">
           <span className="font-semibold">No team yet</span>
-          <span className="text-sm text-muted">Pick a competition, then join a team or post your own.</span>
-          <Link href="/competitions" className="mt-2 h-12 px-5 rounded-2xl bg-lime text-ink no-underline flex items-center font-bold text-sm">
-            Browse competitions
-          </Link>
+          <span className="text-sm text-muted">Join a team in a competition, or create your own.</span>
+          <div className="mt-2 flex gap-2">
+            <Link href="/teams/new" className="h-12 px-5 rounded-2xl bg-ink text-white no-underline flex items-center font-bold text-sm">
+              Create a team
+            </Link>
+            <Link href="/competitions" className="h-12 px-5 rounded-2xl bg-lime text-ink no-underline flex items-center font-bold text-sm">
+              Browse competitions
+            </Link>
+          </div>
         </div>
       )}
 

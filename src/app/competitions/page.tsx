@@ -45,6 +45,13 @@ export default function Competitions() {
         </h1>
       </div>
 
+      <Link href="/teams/new" className="h-[52px] rounded-[18px] bg-ink text-white no-underline flex items-center justify-between pl-5 pr-1.5 font-bold text-[15px]">
+        Create a team
+        <span className="w-10 h-10 rounded-[14px] bg-lime flex items-center justify-center">
+          <IconPlus size={18} color="#1E1E1E" strokeWidth={2.4} />
+        </span>
+      </Link>
+
       <div className="flex gap-2.5">
         <label className="flex-1 h-12 rounded-2xl bg-sand flex items-center gap-2.5 px-3.5">
           <IconSearch size={18} color="#686961" />

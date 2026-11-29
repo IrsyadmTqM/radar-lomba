@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
+import { AnswersForm, AnswersList } from "@/components/TeamQuestions";
 import { isPast, useStore, visibleInvitations } from "@/lib/store";
 import { freeHours } from "@/lib/matching";
 import { GOAL_LABEL, type Invitation } from "@/lib/types";
@@ -22,6 +23,7 @@ function Inbox() {
   const { db, me, now, respond, showToast, dismissNotice, clearNotices, dismissInvitation } = useStore();
   const router = useRouter();
   const params = useSearchParams();
+  const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const tab = params.get("tab") === "sent" ? "sent" : "received";
   if (!me) return null;
 
@@ -43,7 +45,7 @@ function Inbox() {
     const r = team(inv.request_id);
     const max = r ? (comp(r.competition_id)?.max_team_size ?? 4) : 4;
     const willBeFull = r ? db.members.filter((m) => m.request_id === r.id).length + 1 >= max : false;
-    const res = respond(inv.id, accept);
+    const res = respond(inv.id, accept, answers[inv.id]);
     if (!res.ok) return showToast(res.error);
     if (!accept) return showToast("Declined");
     if (willBeFull) return router.push(`/teams/${inv.request_id}/ready`);
@@ -111,6 +113,13 @@ function Inbox() {
                   {inv.message && <span className="text-[13px] text-muted leading-snug">&ldquo;{inv.message}&rdquo;</span>}
                 </div>
               </div>
+              {inv.type === "join" && <AnswersList questions={r.questions ?? []} answers={inv.answers} />}
+              {inv.type === "invite" && (r.questions?.length ?? 0) > 0 && (
+                <div className="flex flex-col gap-1">
+                  <AnswersForm questions={r.questions ?? []} value={answers[inv.id] ?? []} onChange={(v) => setAnswers((a) => ({ ...a, [inv.id]: v }))} onCard />
+                  <span className="text-xs text-muted">Answer to accept. Your answers go to the team owner.</span>
+                </div>
+              )}
               <div className="flex gap-2">
                 <button type="button" onClick={() => answer(inv, false)} className="flex-1 h-11 rounded-[14px] border-[1.5px] border-sand bg-card font-semibold text-sm">
                   Decline

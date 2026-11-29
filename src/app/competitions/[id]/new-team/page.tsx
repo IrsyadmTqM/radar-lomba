@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { isPast, useStore } from "@/lib/store";
 import { freeHours } from "@/lib/matching";
-import { GOAL_OPTIONS, MAX, SKILLS, WA_GROUP_RE, type Goal } from "@/lib/types";
+import { GOAL_OPTIONS, GROUP_LINK_RE, MAX, SKILLS, type Goal } from "@/lib/types";
+import { QuestionsEditor, cleanQuestions } from "@/components/TeamQuestions";
 import { BackButton, Field, Gone, PrimaryArrowButton, TogglePill, inputCls, teamIconSrc, FormAlert, useFormError, textareaCls } from "@/components/ui";
 import { IconCheck } from "@/components/Icons";
 
@@ -22,6 +24,7 @@ export default function NewTeam() {
   const [goal, setGoal] = useState<Goal>(me?.commitment_goal ?? "finalist");
   const [desc, setDesc] = useState("");
   const [groupLink, setGroupLink] = useState("");
+  const [questions, setQuestions] = useState<string[]>([]);
   const { error, nonce, setError, clear, invalid } = useFormError();
 
   if (!c || !me) return null;
@@ -35,8 +38,7 @@ export default function NewTeam() {
     if (!myRoles.length) return setError("Pick the role you cover.");
     if (!needed.length) return setError("Pick at least one role you need.");
     if (minHours > free) return setError(`You only have ${free} h/week free. Lower the minimum or free up time first.`);
-    if (!groupLink.trim()) return setError("Add your team's WhatsApp group link.", "group");
-    if (!WA_GROUP_RE.test(groupLink.trim())) return setError("Paste a WhatsApp group invite link (https://chat.whatsapp.com/...).", "group");
+    if (groupLink.trim() && !GROUP_LINK_RE.test(groupLink.trim())) return setError("Paste a WhatsApp, Telegram or Discord invite link (https://chat.whatsapp.com/..., https://t.me/..., https://discord.gg/...).", "group");
     const res = createRequest({
       competition_id: c!.id,
       title: title.trim().startsWith("Team") ? title.trim() : `Team ${title.trim()}`,
@@ -47,6 +49,7 @@ export default function NewTeam() {
       goal,
       description: desc.trim(),
       group_link: groupLink.trim(),
+      questions: cleanQuestions(questions),
     });
     if (!res.ok) return setError(res.error);
     showToast("Team posted. Here are people who fit.");
@@ -58,7 +61,12 @@ export default function NewTeam() {
       <div className="flex items-center gap-3">
         <BackButton href={`/competitions/${c.id}`} />
         <div className="flex flex-col">
-          <span className="text-xs text-muted">{c.name}</span>
+          <span className="text-xs text-muted">
+            {c.name} ·{" "}
+            <Link href="/teams/new" className="text-ink underline">
+              Change
+            </Link>
+          </span>
           <h1 className="m-0 text-[22px] font-bold">Create a team</h1>
         </div>
       </div>
@@ -137,8 +145,10 @@ export default function NewTeam() {
         <textarea value={desc} maxLength={MAX.teamDesc} onChange={(e) => setDesc(e.target.value)} placeholder="One or two lines about your idea." className={textareaCls} />
       </Field>
 
-      <Field label="Team WhatsApp group link" hint="Required. Only members see it. You can change it later.">
-        <input name="group" aria-invalid={invalid("group")} value={groupLink} maxLength={MAX.link} onChange={(e) => setGroupLink(e.target.value)} placeholder="https://chat.whatsapp.com/..." inputMode="url" className={inputCls} />
+      <QuestionsEditor value={questions} onChange={setQuestions} />
+
+      <Field label="Team group link (optional)" hint="WhatsApp, Telegram or Discord. You can skip this and add it later in Edit team. Only members see it.">
+        <input name="group" aria-invalid={invalid("group")} value={groupLink} maxLength={MAX.link} onChange={(e) => setGroupLink(e.target.value)} placeholder="https://chat.whatsapp.com/... or t.me/... or discord.gg/..." inputMode="url" className={inputCls} />
       </Field>
 
       <FormAlert message={error} nonce={nonce} />

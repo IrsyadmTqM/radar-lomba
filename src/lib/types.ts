@@ -92,6 +92,7 @@ export type TeamRequest = {
   status: RequestStatus;
   created_at: number;
   kicked?: string[]; // profile ids removed by the owner, cannot re-request
+  questions?: string[]; // up to 3 owner questions, answered when someone joins
 };
 
 export type TeamMember = {
@@ -114,6 +115,7 @@ export type Invitation = {
   status: InvitationStatus;
   created_at: number;
   dismissed_by?: string[]; // profile ids that cleared it from their inbox
+  answers?: string[]; // answers to the team's questions, same order
   // Demo only: when a demo profile should answer automatically.
   auto_answer_at?: number;
 };
@@ -159,6 +161,25 @@ export const MAX = {
   link: 200,
   reward: 40,
   rules: 300,
+  question: 120,
+  answer: 200,
 } as const;
 
-export const WA_GROUP_RE = /^https:\/\/chat\.whatsapp\.com\/\S+$/;
+/** Most questions a team owner can ask people who join. */
+export const MAX_QUESTIONS = 3;
+
+/** Ready-made questions owners can tap to add. */
+export const SUGGESTED_QUESTIONS = [
+  "Which tools or tech stack do you usually use?",
+  "Do you prefer working online or meeting in person?",
+  "Why do you want to join this competition?",
+];
+
+/** Team group link: WhatsApp, Telegram or Discord invite. */
+export const GROUP_LINK_RE = /^https:\/\/(chat\.whatsapp\.com|t\.me|telegram\.me|discord\.gg|discord\.com\/invite)\/\S+$/;
+
+export function groupLinkLabel(link: string): string {
+  if (/t\.me|telegram\.me/.test(link)) return "Team Telegram";
+  if (/discord/.test(link)) return "Team Discord";
+  return "Team WhatsApp";
+}

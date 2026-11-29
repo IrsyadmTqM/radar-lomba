@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { BottomNav } from "@/components/BottomNav";
 import { joinBlocker } from "@/lib/matching";
+import { groupLinkLabel } from "@/lib/types";
 import { Avatar, BackButton, ConfirmModal, DemoTag, Gone, SectionTitle, TeamIcon } from "@/components/ui";
 import { IconBack, IconChat, IconExternal, IconPlus, IconSearch } from "@/components/Icons";
 
@@ -75,7 +76,7 @@ export default function TeamPage() {
         <div className="flex gap-2 flex-wrap">
           {isMember && r.group_link && (
             <a href={r.group_link} target="_blank" rel="noreferrer" className={`${btn} !bg-ink !text-white`}>
-              <IconChat size={18} /> Team WhatsApp
+              <IconChat size={18} /> {groupLinkLabel(r.group_link)}
             </a>
           )}
           <a href={c.link} target="_blank" rel="noreferrer" className={btn}>
@@ -89,7 +90,7 @@ export default function TeamPage() {
         </div>
         {isOwner && !r.group_link && (
           <Link href={`/teams/${r.id}/edit`} className="h-11 rounded-[14px] border-[1.5px] border-dashed border-ink text-ink no-underline flex items-center justify-center text-sm font-semibold">
-            Add the team WhatsApp group link
+            Add a team group link (WhatsApp, Telegram or Discord)
           </Link>
         )}
       </div>

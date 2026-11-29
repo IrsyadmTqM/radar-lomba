@@ -7,6 +7,7 @@ import { isPast, useStore } from "@/lib/store";
 import { freeHours } from "@/lib/matching";
 import { Gone, TeamIcon, TogglePill, FormAlert, useFormError } from "@/components/ui";
 import { IconClose, IconInfo, IconSend } from "@/components/Icons";
+import { AnswersForm } from "@/components/TeamQuestions";
 
 export default function JoinRequest() {
   const { id, requestId } = useParams<{ id: string; requestId: string }>();
@@ -18,6 +19,7 @@ export default function JoinRequest() {
   const initialRoles = r && me ? r.needed_roles.filter((x) => me.skills.includes(x)) : [];
   const [roles, setRoles] = useState<string[]>(initialRoles.length ? initialRoles : r ? [r.needed_roles[0]] : []);
   const [msg, setMsg] = useState("");
+  const [answers, setAnswers] = useState<string[]>([]);
   const { error, nonce, setError, clear } = useFormError();
 
   if (!me) return null;
@@ -30,7 +32,7 @@ export default function JoinRequest() {
 
   function submit() {
     setError("");
-    const res = sendJoin(r!.id, roles, msg);
+    const res = sendJoin(r!.id, roles, msg, answers);
     if (!res.ok) return setError(res.error);
     showToast(`Request sent to ${r!.title}`);
     router.push("/inbox?tab=sent");
@@ -101,6 +103,8 @@ export default function JoinRequest() {
             <span className="text-xs text-muted shrink-0">{msg.length}/300</span>
           </div>
         </div>
+
+        <AnswersForm questions={r.questions ?? []} value={answers} onChange={setAnswers} />
 
         <div className="bg-card rounded-2xl px-3.5 py-3 flex gap-2.5 items-start">
           <IconInfo size={18} className="shrink-0 mt-px" />
