@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { daysLeft, isPast, useStore } from "@/lib/store";
-import { BackButton, InfoTag, StudentLabel } from "@/components/ui";
+import { isPast, useStore } from "@/lib/store";
+import { BackButton } from "@/components/ui";
+import { CompetitionCard } from "@/components/CompetitionCard";
 import { IconBookmark, IconTrash } from "@/components/Icons";
 
 export default function Saved() {
@@ -24,34 +25,29 @@ export default function Saved() {
           </Link>
         </div>
       )}
-      {list.map((c) => {
-        const left = daysLeft(c.registration_deadline, now);
-        return (
-          <div key={c.id} className="animate-rise bg-card rounded-[20px] flex items-center pr-2">
-            <Link href={`/competitions/${c.id}`} className="flex-1 min-w-0 no-underline text-ink p-3.5 flex items-center gap-3 rounded-[20px]">
-              <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                <span className="font-semibold text-[15px] truncate">{c.name}</span>
-                <div className="flex gap-1.5 flex-wrap items-center">
-                  <InfoTag>{c.category}</InfoTag>
-                  {c.student_added && <StudentLabel />}
-                </div>
-              </div>
-              <span className="text-xs bg-paper rounded-lg px-2 py-1.5 shrink-0">{left} d</span>
-            </Link>
-            <button
-              type="button"
-              aria-label={`Remove ${c.name} from saved`}
-              onClick={() => {
-                toggleSaved(c.id);
-                showToast("Removed from saved");
-              }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-muted hover:text-danger hover:bg-danger-soft shrink-0"
-            >
-              <IconTrash size={18} />
-            </button>
-          </div>
-        );
-      })}
+      {list.map((c) => (
+        <div key={c.id} className="animate-rise">
+          <CompetitionCard
+            c={c}
+            now={now}
+            open={db.requests.filter((r) => r.competition_id === c.id && r.status === "open").length}
+            href={`/competitions/${c.id}`}
+            trailing={
+              <button
+                type="button"
+                aria-label={`Remove ${c.name} from saved`}
+                onClick={() => {
+                  toggleSaved(c.id);
+                  showToast("Removed from saved");
+                }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-muted hover:text-danger hover:bg-danger-soft"
+              >
+                <IconTrash size={18} />
+              </button>
+            }
+          />
+        </div>
+      ))}
     </main>
   );
 }

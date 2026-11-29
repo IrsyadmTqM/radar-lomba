@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { daysLeft, isPast, useStore } from "@/lib/store";
+import { isPast, useStore } from "@/lib/store";
 import { teamInCompetition } from "@/lib/matching";
-import { BackButton, InfoTag, StudentLabel } from "@/components/ui";
+import { BackButton } from "@/components/ui";
+import { CompetitionCard } from "@/components/CompetitionCard";
 import { IconPlus, IconSearch } from "@/components/Icons";
 
 /** Create a team from anywhere: pick the competition first, then fill in the team. */
@@ -41,26 +42,11 @@ export default function PickCompetition() {
       <div className="flex flex-col gap-2.5">
         {list.map((c) => {
           const mine = teamInCompetition(db, me.id, c.id);
-          const size = c.min_team_size === c.max_team_size ? c.max_team_size : `${c.min_team_size}–${c.max_team_size}`;
+          const open = db.requests.filter((r) => r.competition_id === c.id && r.status === "open").length;
           return mine ? (
-            <Link key={c.id} href={`/teams/${mine.id}`} className="no-underline text-ink bg-card/60 rounded-[20px] p-3.5 flex items-center gap-3">
-              <div className="flex-1 flex flex-col gap-1 min-w-0">
-                <span className="font-semibold text-[15px] truncate text-muted">{c.name}</span>
-                <span className="text-xs text-muted">You&apos;re already in {mine.title}. Open team</span>
-              </div>
-            </Link>
+            <CompetitionCard key={c.id} c={c} now={now} href={`/teams/${mine.id}`} dim note={<span className="text-xs text-muted">You&apos;re already in {mine.title}. Open team</span>} />
           ) : (
-            <Link key={c.id} href={`/competitions/${c.id}/new-team`} className="no-underline text-ink bg-card rounded-[20px] p-3.5 flex items-center gap-3">
-              <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                <span className="font-semibold text-[15px] truncate">{c.name}</span>
-                <div className="flex gap-1.5 flex-wrap items-center">
-                  <InfoTag>{c.category}</InfoTag>
-                  <InfoTag>Team {size}</InfoTag>
-                  {c.student_added && <StudentLabel />}
-                </div>
-              </div>
-              <span className="text-xs bg-paper rounded-lg px-2 py-1.5 shrink-0">{daysLeft(c.registration_deadline, now)} d</span>
-            </Link>
+            <CompetitionCard key={c.id} c={c} now={now} open={open} href={`/competitions/${c.id}/new-team`} />
           );
         })}
         {list.length === 0 && (
