@@ -5,9 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { isPast, useStore } from "@/lib/store";
 import { freeHours } from "@/lib/matching";
-import { GOAL_OPTIONS, GROUP_LINK_RE, MAX, SKILLS, type Goal } from "@/lib/types";
+import { GOAL_OPTIONS, GROUP_LINK_RE, MAX, type Goal } from "@/lib/types";
+import { RolePicker } from "@/components/RolePicker";
 import { QuestionsEditor, cleanQuestions } from "@/components/TeamQuestions";
-import { BackButton, Field, Gone, PrimaryArrowButton, TogglePill, inputCls, teamIconSrc, FormAlert, useFormError, textareaCls } from "@/components/ui";
+import { BackButton, Field, Gone, PrimaryArrowButton, inputCls, teamIconSrc, FormAlert, useFormError, textareaCls } from "@/components/ui";
 import { IconBack, IconCheck } from "@/components/Icons";
 
 export default function NewTeam() {
@@ -145,12 +146,8 @@ export default function NewTeam() {
             <span className="text-[13px] font-semibold">
               Roles you need <span className="font-medium text-muted">(one person can cover several)</span>
             </span>
-            <div className="flex flex-wrap gap-2">
-              {SKILLS.filter((s) => !myRoles.includes(s)).map((s) => (
-                <TogglePill key={s} on={needed.includes(s)} onClick={() => toggle(needed, setNeeded, s)}>
-                  {s}
-                </TogglePill>
-              ))}
+            <div className="flex flex-col gap-3">
+              <RolePicker value={needed} onToggle={(s) => toggle(needed, setNeeded, s)} hide={(s) => myRoles.includes(s)} />
             </div>
           </div>
 

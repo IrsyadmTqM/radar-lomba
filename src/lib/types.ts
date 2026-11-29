@@ -15,22 +15,19 @@ export const GOAL_OPTIONS: { value: Goal; title: string; hint: string }[] = [
   { value: "win", title: "Go all out to win", hint: "Ready for late nights, pitch practice and more" },
 ];
 
-export const SKILLS = [
-  "Leader",
-  "Research",
-  "Writing",
-  "Presentation",
-  "Design",
-  "Video & content",
-  "Business & finance",
-  "Software dev",
-  "Data & stats",
-  "Engineering",
-  "Science / Lab",
-  "Public speaking",
+// Roles grouped so the picker reads as short sections, not one wall of chips.
+export const SKILL_GROUPS = [
+  { group: "Team", skills: ["Leader", "Project manager", "Presentation", "Public speaking"] },
+  { group: "Writing", skills: ["Writing", "Research", "Translation & English"] },
+  { group: "Creative", skills: ["Design", "Video & content", "Photography", "Art & music"] },
+  { group: "Business", skills: ["Business & finance", "Marketing & social media"] },
+  { group: "Tech & science", skills: ["Software dev", "Data & stats", "Engineering", "Science / Lab"] },
+  { group: "Field", skills: ["Law & policy", "Islamic studies", "Education"] },
 ] as const;
 
-export const CATEGORIES = ["Tech", "Business", "Design", "Essay"] as const;
+export const SKILLS = SKILL_GROUPS.flatMap((g) => g.skills);
+
+export const CATEGORIES = ["Tech", "Business", "Design", "Media & film", "Writing & research", "Debate & speaking", "Islamic studies", "Law & social", "Others"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const PORTFOLIO_TYPES = ["Achievement", "Project", "Publication", "Experience"] as const;
@@ -178,8 +175,12 @@ export const SUGGESTED_QUESTIONS = [
 /** Team group link: WhatsApp, Telegram or Discord invite. */
 export const GROUP_LINK_RE = /^https:\/\/(chat\.whatsapp\.com|t\.me|telegram\.me|discord\.gg|discord\.com\/invite)\/\S+$/;
 
+export type GroupApp = "whatsapp" | "telegram" | "discord";
+export function groupLinkApp(link: string): GroupApp {
+  if (/t\.me|telegram\.me/.test(link)) return "telegram";
+  if (/discord/.test(link)) return "discord";
+  return "whatsapp";
+}
 export function groupLinkLabel(link: string): string {
-  if (/t\.me|telegram\.me/.test(link)) return "Team Telegram";
-  if (/discord/.test(link)) return "Team Discord";
-  return "Team WhatsApp";
+  return { whatsapp: "Team WhatsApp", telegram: "Team Telegram", discord: "Team Discord" }[groupLinkApp(link)];
 }

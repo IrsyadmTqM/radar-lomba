@@ -55,7 +55,7 @@ export function makeSeed(): DB {
   ];
 
   return {
-    version: 5,
+    version: 6,
     me: null,
     profiles,
     competitions,

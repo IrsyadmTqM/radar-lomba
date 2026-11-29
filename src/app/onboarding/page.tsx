@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { RolePicker } from "@/components/RolePicker";
 import { useStore } from "@/lib/store";
-import { GOAL_OPTIONS, MAX, SKILLS, type Goal } from "@/lib/types";
+import { GOAL_OPTIONS, MAX, type Goal } from "@/lib/types";
 import { cleanHandle, isValidInstagram, isValidLinkedin, isValidWhatsapp } from "@/lib/contacts";
-import { Avatar, Field, FormAlert, PasswordInput, PrimaryArrowButton, TogglePill, avatarSrc, inputCls, textareaCls, useFormError, useSubmitState } from "@/components/ui";
+import { Avatar, Field, FormAlert, PasswordInput, PrimaryArrowButton, avatarSrc, inputCls, textareaCls, useFormError, useSubmitState } from "@/components/ui";
 import { IconBack, IconCheck } from "@/components/Icons";
 
 export default function Onboarding() {
@@ -187,20 +188,15 @@ export default function Onboarding() {
               aria-invalid={invalid("roles")}
               tabIndex={-1}
               data-field="roles"
-              className="flex flex-wrap gap-2 rounded-2xl outline-none p-1.5 -m-1.5"
+              className="flex flex-col gap-3 rounded-2xl outline-none p-1.5 -m-1.5"
             >
-              {SKILLS.map((s) => (
-                <TogglePill
-                  key={s}
-                  on={skills.includes(s)}
-                  onClick={() => {
-                    toggleSkill(s);
-                    clear();
-                  }}
-                >
-                  {s}
-                </TogglePill>
-              ))}
+              <RolePicker
+                value={skills}
+                onToggle={(s) => {
+                  toggleSkill(s);
+                  clear();
+                }}
+              />
             </div>
           </div>
 

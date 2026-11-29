@@ -54,12 +54,17 @@ export default function Competitions() {
 
       </div>
 
-      <div className="flex gap-2 flex-wrap">
-        {["All", ...CATEGORIES].map((c) => (
-          <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`h-9 px-3.5 rounded-[10px] text-[13px] ${cat === c ? "bg-lime" : "bg-card"}`}>
-            {c}
-          </button>
-        ))}
+      {/* Categories scroll sideways instead of wrapping; empty ones are hidden. */}
+      <div className="relative -mx-5">
+        <div className="flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {["All", ...CATEGORIES.filter((k) => db.competitions.some((c) => c.category === k))].map((c) => (
+            <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`h-9 px-3.5 rounded-[10px] text-[13px] shrink-0 whitespace-nowrap ${cat === c ? "bg-lime" : "bg-card"}`}>
+              {c}
+            </button>
+          ))}
+        </div>
+        {/* Fade on the right edge hints that the row scrolls. */}
+        <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-10 bg-gradient-to-l from-paper" />
       </div>
 
       <SectionTitle title="Closing soon" aside="Nearest deadline first" />
@@ -111,7 +116,7 @@ export default function Competitions() {
 
       <div className="flex flex-col gap-2.5">
         {rest.map(({ c, open }) => {
-          const t = CATEGORY_THEME[c.category] ?? CATEGORY_THEME.Tech;
+          const t = CATEGORY_THEME[c.category] ?? CATEGORY_THEME.Others;
           return (
             <Link key={c.id} href={`/competitions/${c.id}`} className={`no-underline rounded-[20px] p-3.5 flex gap-3 ${t.card}`}>
               {/* Left column: category (or poster) with the deadline under it, so the text gets the full width. */}
@@ -127,7 +132,7 @@ export default function Competitions() {
               <div className="flex-1 flex flex-col gap-1.5 min-w-0">
                 <div className="flex items-start gap-2">
                   <span className="flex-1 min-w-0 font-semibold text-[15px] leading-snug line-clamp-2">{c.name}</span>
-                  <span className={`shrink-0 mt-px text-[11px] font-medium rounded-md px-1.5 py-0.5 whitespace-nowrap ${t.tag}`}>{c.category}</span>
+                  <span className={`shrink-0 mt-px text-[11px] font-medium rounded-md px-1.5 py-0.5 whitespace-nowrap ${t.tag}`}>{t.short ?? c.category}</span>
                 </div>
                 <div className="flex gap-1.5 flex-wrap items-center">
                   <span className={`rounded-[10px] px-2.5 py-1 text-xs ${t.tag}`}>Team {c.min_team_size === c.max_team_size ? c.max_team_size : `${c.min_team_size}–${c.max_team_size}`}</span>

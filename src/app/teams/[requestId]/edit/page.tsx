@@ -2,10 +2,11 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { RolePicker } from "@/components/RolePicker";
 import { useStore } from "@/lib/store";
-import { GROUP_LINK_RE, MAX, SKILLS } from "@/lib/types";
+import { GROUP_LINK_RE, MAX } from "@/lib/types";
 import { QuestionsEditor, cleanQuestions } from "@/components/TeamQuestions";
-import { BackButton, Field, FormAlert, Gone, PrimaryArrowButton, TogglePill, inputCls, teamIconSrc, textareaCls, useDirty, useFormError, useSubmitState } from "@/components/ui";
+import { BackButton, Field, FormAlert, Gone, PrimaryArrowButton, inputCls, teamIconSrc, textareaCls, useDirty, useFormError, useSubmitState } from "@/components/ui";
 
 export default function EditTeam() {
   const { requestId } = useParams<{ requestId: string }>();
@@ -56,19 +57,15 @@ export default function EditTeam() {
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-[13px] font-semibold">Roles you need</span>
-        <div role="group" aria-label="Roles you need" aria-invalid={invalid("roles")} data-field="roles" tabIndex={-1} className="flex flex-wrap gap-2 rounded-2xl outline-none p-1.5 -m-1.5">
-          {SKILLS.filter((s) => !covered.has(s) || needed.includes(s)).map((s) => (
-            <TogglePill
-              key={s}
-              on={needed.includes(s)}
-              onClick={() => {
-                setNeeded((c) => (c.includes(s) ? c.filter((x) => x !== s) : [...c, s]));
-                clear();
-              }}
-            >
-              {s}
-            </TogglePill>
-          ))}
+        <div role="group" aria-label="Roles you need" aria-invalid={invalid("roles")} data-field="roles" tabIndex={-1} className="flex flex-col gap-3 rounded-2xl outline-none p-1.5 -m-1.5">
+          <RolePicker
+            value={needed}
+            hide={(s) => covered.has(s) && !needed.includes(s)}
+            onToggle={(s) => {
+              setNeeded((c) => (c.includes(s) ? c.filter((x) => x !== s) : [...c, s]));
+              clear();
+            }}
+          />
         </div>
       </div>
       <Field label="What are you building?">
