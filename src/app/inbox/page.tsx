@@ -74,16 +74,18 @@ function Inbox() {
             <Link key={inv.id} href={`/inbox/${inv.id}`} className="animate-rise bg-card rounded-[22px] p-4 flex gap-3 items-start no-underline text-ink hover:bg-white/80 active:scale-[0.99] transition">
               {inv.type === "invite" ? <TeamIcon id={r.icon_id} size={44} radius={14} alt={r.title} /> : <Avatar id={from.avatar_id} alt={from.full_name} />}
               <div className="flex-1 flex flex-col gap-1 min-w-0">
-                <span className={`text-[11px] rounded-md px-1.5 py-0.5 self-start ${inv.type === "invite" ? "bg-lime" : "bg-sand"}`}>{inv.type === "invite" ? "Invite" : "Join request"}</span>
-                {inv.type === "invite" ? (
-                  <span className="text-sm leading-snug">
-                    <b>{r.title}</b> {from.is_demo && <DemoTag />} invited you as <b>{inv.roles.join(", ")}</b> for {c.name}
-                  </span>
-                ) : (
-                  <span className="text-sm leading-snug">
-                    <b>{from.full_name}</b> {from.is_demo && <DemoTag />} wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
-                  </span>
-                )}
+                <span className="text-sm leading-snug">
+                  <span className={`text-[11px] rounded-md px-1.5 py-0.5 mr-1.5 align-[1px] whitespace-nowrap ${inv.type === "invite" ? "bg-lime" : "bg-sand"}`}>{inv.type === "invite" ? "Invite" : "Join request"}</span>
+                  {inv.type === "invite" ? (
+                    <>
+                      <b>{r.title}</b> {from.is_demo && <DemoTag />} invited you as <b>{inv.roles.join(", ")}</b> for {c.name}
+                    </>
+                  ) : (
+                    <>
+                      <b>{from.full_name}</b> {from.is_demo && <DemoTag />} wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
+                    </>
+                  )}
+                </span>
               </div>
               <IconChevronRight size={18} className="text-muted shrink-0 self-center" />
             </Link>
