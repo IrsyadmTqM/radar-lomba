@@ -13,7 +13,7 @@ export default function NewCompetition() {
       <div className="flex items-center gap-3">
         <BackButton href="/competitions" />
         <div className="flex flex-col">
-          <span className="text-xs text-muted">Not in the list yet?</span>
+          <span className="text-xs text-muted">Before you create a team</span>
           <h1 className="m-0 text-[22px] font-bold">Add a competition</h1>
         </div>
       </div>
