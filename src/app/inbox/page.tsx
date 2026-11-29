@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { isPast, useStore, visibleInvitations } from "@/lib/store";
-import { freeHours } from "@/lib/matching";
-import { GOAL_LABEL, type Invitation } from "@/lib/types";
+import { type Invitation } from "@/lib/types";
 import { BottomNav } from "@/components/BottomNav";
 import { Avatar, DemoTag, TeamIcon } from "@/components/ui";
 import { IconCheck, IconChevronRight, IconClose, IconClock, IconTrash } from "@/components/Icons";
@@ -85,12 +84,6 @@ function Inbox() {
                     <b>{from.full_name}</b> {from.is_demo && <DemoTag />} wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
                   </span>
                 )}
-                {inv.type === "join" && (
-                  <span className="text-[13px] text-muted">
-                    {from.major} · {freeHours(db, from.id)} h/week free · goal: {GOAL_LABEL[from.commitment_goal]}
-                  </span>
-                )}
-                {inv.message && <span className="text-[13px] text-muted leading-snug line-clamp-2">&ldquo;{inv.message}&rdquo;</span>}
               </div>
               <IconChevronRight size={18} className="text-muted shrink-0 self-center" />
             </Link>
