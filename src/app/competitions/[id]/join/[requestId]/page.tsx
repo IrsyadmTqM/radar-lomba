@@ -18,7 +18,6 @@ export default function JoinRequest() {
 
   const initialRoles = r && me ? r.needed_roles.filter((x) => me.skills.includes(x)) : [];
   const [roles, setRoles] = useState<string[]>(initialRoles.length ? initialRoles : r ? [r.needed_roles[0]] : []);
-  const [msg, setMsg] = useState("");
   const [answers, setAnswers] = useState<string[]>([]);
   const { error, nonce, setError, clear } = useFormError();
 
@@ -28,11 +27,10 @@ export default function JoinRequest() {
 
   const free = freeHours(db, me.id);
   const toggle = (role: string) => setRoles((cur) => (cur.includes(role) ? cur.filter((x) => x !== role) : [...cur, role]));
-  const addHint = (text: string) => setMsg((m) => (m ? `${m.trimEnd()} ${text}` : text).slice(0, 300));
 
   function submit() {
     setError("");
-    const res = sendJoin(r!.id, roles, msg, answers);
+    const res = sendJoin(r!.id, roles, "", answers);
     if (!res.ok) return setError(res.error);
     showToast(`Request sent to ${r!.title}`);
     router.push("/inbox?tab=sent");
@@ -73,34 +71,6 @@ export default function JoinRequest() {
                 {role}
               </TogglePill>
             ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="msg" className="text-[13px] font-semibold">
-            Message to the team
-          </label>
-          <textarea
-            id="msg"
-            value={msg}
-            maxLength={300}
-            onChange={(e) => setMsg(e.target.value)}
-            placeholder="Introduce yourself: who you are, what you can do, and why you want to join."
-            className="h-[168px] resize-none rounded-[18px] bg-card p-3.5 text-[15px] leading-normal outline-none focus:ring-2 focus:ring-ink"
-          />
-          <div className="flex justify-between items-center gap-2">
-            <div className="flex gap-1.5 flex-wrap">
-              <button type="button" onClick={() => addHint(`Hi! I'm ${me.full_name.split(" ")[0]}, ${me.major} ${me.entry_year}.`)} className="bg-sand rounded-lg px-2 py-1 text-xs">
-                Who you are
-              </button>
-              <button type="button" onClick={() => addHint(`I can cover ${roles.join(" and ") || "..."}.`)} className="bg-sand rounded-lg px-2 py-1 text-xs">
-                What you can do
-              </button>
-              <button type="button" onClick={() => addHint(`I can commit ${Math.min(free, me.commitment_hours_per_week)} h/week.`)} className="bg-sand rounded-lg px-2 py-1 text-xs">
-                Your time
-              </button>
-            </div>
-            <span className="text-xs text-muted shrink-0">{msg.length}/300</span>
           </div>
         </div>
 

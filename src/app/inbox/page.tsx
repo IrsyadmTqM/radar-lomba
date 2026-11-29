@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { AnswersForm, AnswersList } from "@/components/TeamQuestions";
+import { Suspense } from "react";
 import { isPast, useStore, visibleInvitations } from "@/lib/store";
 import { freeHours } from "@/lib/matching";
 import { GOAL_LABEL, type Invitation } from "@/lib/types";
@@ -23,7 +22,6 @@ function Inbox() {
   const { db, me, now, respond, showToast, dismissNotice, clearNotices, dismissInvitation } = useStore();
   const router = useRouter();
   const params = useSearchParams();
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const tab = params.get("tab") === "sent" ? "sent" : "received";
   if (!me) return null;
 
@@ -45,7 +43,7 @@ function Inbox() {
     const r = team(inv.request_id);
     const max = r ? (comp(r.competition_id)?.max_team_size ?? 4) : 4;
     const willBeFull = r ? db.members.filter((m) => m.request_id === r.id).length + 1 >= max : false;
-    const res = respond(inv.id, accept, answers[inv.id]);
+    const res = respond(inv.id, accept);
     if (!res.ok) return showToast(res.error);
     if (!accept) return showToast("Declined");
     if (willBeFull) return router.push(`/teams/${inv.request_id}/ready`);
@@ -92,7 +90,7 @@ function Inbox() {
           if (!r || !from || !c) return null;
           return (
             <div key={inv.id} className="animate-rise bg-card rounded-[22px] p-4 flex flex-col gap-3">
-              <div className="flex gap-3 items-start">
+              <Link href={`/inbox/${inv.id}`} className="flex gap-3 items-start no-underline text-ink">
                 {inv.type === "invite" ? <TeamIcon id={r.icon_id} size={44} radius={14} alt={r.title} /> : <Avatar id={from.avatar_id} alt={from.full_name} />}
                 <div className="flex-1 flex flex-col gap-1 min-w-0">
                   <span className={`text-[11px] rounded-md px-1.5 py-0.5 self-start ${inv.type === "invite" ? "bg-lime" : "bg-sand"}`}>{inv.type === "invite" ? "Invite" : "Join request"}</span>
@@ -110,23 +108,26 @@ function Inbox() {
                       {from.major} · {freeHours(db, from.id)} h/week free · goal: {GOAL_LABEL[from.commitment_goal]}
                     </span>
                   )}
-                  {inv.message && <span className="text-[13px] text-muted leading-snug">&ldquo;{inv.message}&rdquo;</span>}
+                  {inv.message && <span className="text-[13px] text-muted leading-snug line-clamp-2">&ldquo;{inv.message}&rdquo;</span>}
+                  <span className="text-[13px] font-semibold underline mt-0.5">
+                    {inv.type === "join" && inv.answers?.length ? "See profile and answers" : "See details"}
+                  </span>
                 </div>
-              </div>
-              {inv.type === "join" && <AnswersList questions={r.questions ?? []} answers={inv.answers} />}
-              {inv.type === "invite" && (r.questions?.length ?? 0) > 0 && (
-                <div className="flex flex-col gap-1">
-                  <AnswersForm questions={r.questions ?? []} value={answers[inv.id] ?? []} onChange={(v) => setAnswers((a) => ({ ...a, [inv.id]: v }))} onCard />
-                  <span className="text-xs text-muted">Answer to accept. Your answers go to the team owner.</span>
-                </div>
-              )}
+              </Link>
               <div className="flex gap-2">
                 <button type="button" onClick={() => answer(inv, false)} className="flex-1 h-11 rounded-[14px] border-[1.5px] border-sand bg-card font-semibold text-sm">
                   Decline
                 </button>
-                <button type="button" onClick={() => answer(inv, true)} className="flex-1 h-11 rounded-[14px] bg-ink text-white font-semibold text-sm">
-                  Accept
-                </button>
+                {inv.type === "invite" && (r.questions?.length ?? 0) > 0 ? (
+                  // The team asks questions: answer them on the detail page.
+                  <Link href={`/inbox/${inv.id}`} className="flex-1 h-11 rounded-[14px] bg-ink text-white font-semibold text-sm no-underline flex items-center justify-center">
+                    Answer to accept
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => answer(inv, true)} className="flex-1 h-11 rounded-[14px] bg-ink text-white font-semibold text-sm">
+                    Accept
+                  </button>
+                )}
               </div>
             </div>
           );
@@ -185,7 +186,7 @@ function Inbox() {
                   <IconClose size={18} />
                 </div>
               )}
-              <div className="flex-1 flex flex-col gap-0.5 min-w-0">
+              <Link href={r ? `/inbox/${inv.id}` : "#"} aria-disabled={!r} className={`flex-1 flex flex-col gap-0.5 min-w-0 no-underline text-ink ${r ? "" : "pointer-events-none"}`}>
                 <span className="text-sm leading-snug">
                   {!r ? (
                     <span className="text-muted">This team was deleted</span>
@@ -200,7 +201,7 @@ function Inbox() {
                   )}
                 </span>
                 <span className="text-xs text-muted">as {inv.roles.join(", ")}</span>
-              </div>
+              </Link>
               <StatusPill status={inv.status} />
               {done && <DismissButton onClick={() => dismissInvitation(inv.id)} />}
             </div>

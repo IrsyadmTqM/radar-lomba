@@ -375,7 +375,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             to_id: me.id,
             type: "join",
             roles,
-            message: `Hi, I'm ${asker.full_name.split(" ")[0]}, ${asker.major} ${asker.entry_year}. I can cover ${roles.join(" and ")}. ${asker.bio} I have ${freeHours(d, asker.id)} h/week free.`,
+            message: "",
             answers: r.questions.length ? demoAnswers(r.questions, asker, roles) : undefined,
             status: "pending",
             created_at: Date.now() + 6000,
@@ -424,7 +424,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!r) return { ok: false, error: "Team not found." };
       if (!roles.length) return { ok: false, error: "Pick at least one role." };
       if ((r.questions ?? []).some((_, i) => !(answers[i] ?? "").trim())) return { ok: false, error: "Answer the team's questions." };
-      if (message.trim().length < 20) return { ok: false, error: "Write a short intro (at least 20 characters)." };
       const blocker = joinBlocker(db, r, me.id);
       if (blocker) return { ok: false, error: blocker };
       const dup = db.invitations.find((i) => i.request_id === requestId && i.from_id === me.id && i.status === "pending");
