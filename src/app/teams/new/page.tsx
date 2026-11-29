@@ -28,9 +28,14 @@ export default function PickCompetition() {
       <div className="flex items-center gap-3">
         <BackButton href="/competitions" />
         <div className="flex flex-col">
-          <span className="text-xs text-muted">Step 1 of 3</span>
-          <h1 className="m-0 text-[22px] font-bold">Which competition?</h1>
+          <span className="text-xs text-muted">Create a team · Step 1 of 3</span>
+          <h1 className="m-0 text-[22px] font-bold">Pick a competition</h1>
         </div>
+      </div>
+      <div className="flex gap-1.5" aria-hidden>
+        {[1, 2, 3].map((n) => (
+          <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= 1 ? "bg-ink" : "bg-sand"}`} />
+        ))}
       </div>
       <p className="m-0 text-[13px] text-muted leading-normal">Every team belongs to one competition. Pick it here, then set up your team.</p>
 
