@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { isPast, useStore, visibleInvitations } from "@/lib/store";
 import { freeHours } from "@/lib/matching";
 import { GOAL_LABEL, type Invitation } from "@/lib/types";
 import { BottomNav } from "@/components/BottomNav";
 import { Avatar, DemoTag, TeamIcon } from "@/components/ui";
-import { IconCheck, IconClose, IconClock, IconTrash } from "@/components/Icons";
+import { IconCheck, IconChevronRight, IconClose, IconClock, IconTrash } from "@/components/Icons";
 
 export default function InboxPage() {
   return (
@@ -19,8 +19,7 @@ export default function InboxPage() {
 }
 
 function Inbox() {
-  const { db, me, now, respond, showToast, dismissNotice, clearNotices, dismissInvitation } = useStore();
-  const router = useRouter();
+  const { db, me, now, showToast, dismissNotice, clearNotices, dismissInvitation } = useStore();
   const params = useSearchParams();
   const tab = params.get("tab") === "sent" ? "sent" : "received";
   if (!me) return null;
@@ -38,22 +37,6 @@ function Inbox() {
   const team = (id: string) => db.requests.find((r) => r.id === id);
   const person = (id: string) => db.profiles.find((p) => p.id === id);
   const comp = (id: string) => db.competitions.find((c) => c.id === id);
-
-  function answer(inv: Invitation, accept: boolean) {
-    const r = team(inv.request_id);
-    const max = r ? (comp(r.competition_id)?.max_team_size ?? 4) : 4;
-    const willBeFull = r ? db.members.filter((m) => m.request_id === r.id).length + 1 >= max : false;
-    const res = respond(inv.id, accept);
-    if (!res.ok) return showToast(res.error);
-    if (!accept) return showToast("Declined");
-    if (willBeFull) return router.push(`/teams/${inv.request_id}/ready`);
-    if (inv.type === "invite") {
-      showToast(`You joined ${r?.title}`);
-      router.push(`/teams/${inv.request_id}`);
-    } else {
-      showToast(`${person(inv.from_id)?.full_name} joined ${r?.title}`);
-    }
-  }
 
   const isEmpty = tab === "received" ? received.length === 0 && earlier.length === 0 : sent.length === 0;
 
@@ -89,47 +72,28 @@ function Inbox() {
           const c = r && comp(r.competition_id);
           if (!r || !from || !c) return null;
           return (
-            <div key={inv.id} className="animate-rise bg-card rounded-[22px] p-4 flex flex-col gap-3">
-              <Link href={`/inbox/${inv.id}`} className="flex gap-3 items-start no-underline text-ink">
-                {inv.type === "invite" ? <TeamIcon id={r.icon_id} size={44} radius={14} alt={r.title} /> : <Avatar id={from.avatar_id} alt={from.full_name} />}
-                <div className="flex-1 flex flex-col gap-1 min-w-0">
-                  <span className={`text-[11px] rounded-md px-1.5 py-0.5 self-start ${inv.type === "invite" ? "bg-lime" : "bg-sand"}`}>{inv.type === "invite" ? "Invite" : "Join request"}</span>
-                  {inv.type === "invite" ? (
-                    <span className="text-sm leading-snug">
-                      <b>{r.title}</b> {from.is_demo && <DemoTag />} invited you as <b>{inv.roles.join(", ")}</b> for {c.name}
-                    </span>
-                  ) : (
-                    <span className="text-sm leading-snug">
-                      <b>{from.full_name}</b> {from.is_demo && <DemoTag />} wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
-                    </span>
-                  )}
-                  {inv.type === "join" && (
-                    <span className="text-[13px] text-muted">
-                      {from.major} · {freeHours(db, from.id)} h/week free · goal: {GOAL_LABEL[from.commitment_goal]}
-                    </span>
-                  )}
-                  {inv.message && <span className="text-[13px] text-muted leading-snug line-clamp-2">&ldquo;{inv.message}&rdquo;</span>}
-                  <span className="text-[13px] font-semibold underline mt-0.5">
-                    {inv.type === "join" && inv.answers?.length ? "See profile and answers" : "See details"}
+            <Link key={inv.id} href={`/inbox/${inv.id}`} className="animate-rise bg-card rounded-[22px] p-4 flex gap-3 items-start no-underline text-ink hover:bg-white/80 active:scale-[0.99] transition">
+              {inv.type === "invite" ? <TeamIcon id={r.icon_id} size={44} radius={14} alt={r.title} /> : <Avatar id={from.avatar_id} alt={from.full_name} />}
+              <div className="flex-1 flex flex-col gap-1 min-w-0">
+                <span className={`text-[11px] rounded-md px-1.5 py-0.5 self-start ${inv.type === "invite" ? "bg-lime" : "bg-sand"}`}>{inv.type === "invite" ? "Invite" : "Join request"}</span>
+                {inv.type === "invite" ? (
+                  <span className="text-sm leading-snug">
+                    <b>{r.title}</b> {from.is_demo && <DemoTag />} invited you as <b>{inv.roles.join(", ")}</b> for {c.name}
                   </span>
-                </div>
-              </Link>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => answer(inv, false)} className="flex-1 h-11 rounded-[14px] border-[1.5px] border-sand bg-card font-semibold text-sm">
-                  Decline
-                </button>
-                {inv.type === "invite" && (r.questions?.length ?? 0) > 0 ? (
-                  // The team asks questions: answer them on the detail page.
-                  <Link href={`/inbox/${inv.id}`} className="flex-1 h-11 rounded-[14px] bg-ink text-white font-semibold text-sm no-underline flex items-center justify-center">
-                    Answer to accept
-                  </Link>
                 ) : (
-                  <button type="button" onClick={() => answer(inv, true)} className="flex-1 h-11 rounded-[14px] bg-ink text-white font-semibold text-sm">
-                    Accept
-                  </button>
+                  <span className="text-sm leading-snug">
+                    <b>{from.full_name}</b> {from.is_demo && <DemoTag />} wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
+                  </span>
                 )}
+                {inv.type === "join" && (
+                  <span className="text-[13px] text-muted">
+                    {from.major} · {freeHours(db, from.id)} h/week free · goal: {GOAL_LABEL[from.commitment_goal]}
+                  </span>
+                )}
+                {inv.message && <span className="text-[13px] text-muted leading-snug line-clamp-2">&ldquo;{inv.message}&rdquo;</span>}
               </div>
-            </div>
+              <IconChevronRight size={18} className="text-muted shrink-0 self-center" />
+            </Link>
           );
         })}
 

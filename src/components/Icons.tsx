@@ -12,6 +12,7 @@ function make(paths: React.ReactNode, defaults: { sw?: number } = {}) {
 }
 
 export const IconBack = make(<path d="M15 18l-6-6 6-6" />);
+export const IconChevronRight = make(<path d="M9 18l6-6-6-6" />);
 export const IconArrow = make(<path d="M5 12h14M13 6l6 6-6 6" />, { sw: 2.2 });
 export const IconClose = make(<path d="M6 6l12 12M18 6L6 18" />, { sw: 2.2 });
 export const IconCheck = make(<path d="M5 12l5 5 9-10" />, { sw: 3 });
