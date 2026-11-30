@@ -6,7 +6,9 @@
 
 <p align="center">
   <a href="https://radar-lomba.vercel.app"><b>Open the live demo →</b></a><br>
-  <sub>Best on a phone or a phone-width browser window</sub>
+  <sub>Best on a phone or a phone-width browser window</sub><br>
+  <a href="https://www.figma.com/design/cJ4ZGLeSTDp19JRq9N5zsO/Radar-Lomba">Figma design</a> ·
+  <a href="https://drive.google.com/drive/folders/1olNnSuS73aCRc0L9yqq_LYDPKjcMsUJD">Evidence folder</a>
 </p>
 
 <p align="center">
@@ -15,9 +17,15 @@
 
 <p align="center"><sub>Screens from the live prototype. Competitions are real (from a verified list); people and teams are demo data.</sub></p>
 
-Radar Lomba helps undergraduates at one pilot campus (UIN Sunan Gunung Djati Bandung) form teams for a specific competition. A student opens a competition, creates a team with the roles it still needs, sees matching students with clear reasons, sends invites, and the team forms when people accept. Matching is plain rules (roles, free hours, goal). There is no AI in the product.
+Radar Lomba helps undergraduates at one pilot campus (UIN Sunan Gunung Djati Bandung) form teams for a specific competition. A student opens a competition, creates a team with the roles it still needs, sees matching students with clear reasons, sends invites, and the team forms when people accept. Matching is plain rules (roles, commitment hours, goal). There is no AI in the product.
 
 Built by team **Xplover** for **STACK 2026**, Case 1: Smarter Campus and Learning.
+
+| Member | Role |
+| --- | --- |
+| Mohammad Fahriza Pratama | Team Lead, Frontend & UI/UX Designer |
+| Muhammad Irsyad Mustaqim | Backend & DevOps Engineer |
+| Syahrul Adriansyah | Field Research & Community Relations |
 
 > **Status: semifinal prototype.** This repository is the **frontend only**. It lists 29 real competitions and runs on demo people and teams stored in the browser (`localStorage`), so the whole flow can be clicked through without a backend. Real sign-in and a database (Supabase) are planned for the Final Round. See [Complete vs not yet](#complete-vs-not-yet).
 
@@ -26,19 +34,21 @@ Built by team **Xplover** for **STACK 2026**, Case 1: Smarter Campus and Learnin
 | | |
 | --- | --- |
 | **Problem** | Students find teammates through chat groups and Instagram stories. They reach the same friend circle and can't tell whether a stranger has the right skills, enough time or the same goal. |
-| **Solution** | Competition first: pick a competition, say which roles you need, and see who is free, what they can do and whether their goal matches yours. |
+| **Solution** | Competition first: pick a competition, say which roles you need, and see who has the commitment hours, what they can do and whether their goal matches yours. |
 | **Users** | Undergraduates from any faculty at UIN SGD Bandung (pilot campus). |
-| **Matching** | Roles 60%, free hours 20%, goal 20%. Shown as a checklist of reasons, never as a score. |
-| **Validated** | 16 students from 7 study programmes tried the live prototype on their own phones (28 Nov 2026); 13 said they would use it. |
+| **Matching** | Roles 60%, commitment hours 20%, goal 20%. Shown as a checklist of reasons, never as a score. |
+| **Research** | 5 student interviews, a chat poll of 12 students, and a prototype test with 16 students from 7 study programmes (28 Nov 2026); 13 of 16 said they would use it. |
 | **Stack** | Next.js 15, React 19, Tailwind CSS 4, TypeScript. Deployed on Vercel. |
+| **Design** | All screens in [Figma](https://www.figma.com/design/cJ4ZGLeSTDp19JRq9N5zsO/Radar-Lomba). |
+| **Evidence** | Interview recordings and transcripts, poll, form export, test feedback and competition data (names and phone numbers removed): [evidence folder](https://drive.google.com/drive/folders/1olNnSuS73aCRc0L9yqq_LYDPKjcMsUJD). |
 
 ## Try it in 2 minutes
 
 Open **https://radar-lomba.vercel.app** on your phone.
 
-1. **Create my profile.** Email and password (demo: nothing is verified), an avatar, your roles, campus, major, entry year, weekly hours, goal and WhatsApp. Or tap **I already have an account** to use the ready-made demo account (Asep A.).
+1. **Create my profile.** Email and password (demo: nothing is verified), an avatar, your roles, campus, major, entry year, commitment hours per week, goal and WhatsApp. Or tap **I already have an account** to use the ready-made demo account (Asep A.).
 2. **Browse competitions.** Search or filter by category. Each card shows the days left, team size, rewards and how many teams are looking for people.
-3. **Create a team** with the centre **+** button, in three short steps: pick the competition; set the name, roles you need, minimum hours and goal; then optional extras (description, up to 3 questions for people who join, and a WhatsApp, Telegram or Discord group link).
+3. **Create a team** with the centre **+** button, in three short steps: pick the competition; set the name, roles you need, minimum commitment hours and goal; then optional extras (description, up to 3 questions for people who join, and a WhatsApp, Telegram or Discord group link).
 4. **Find teammates.** You see matching students, each with the reasons they fit. Tap **Send invite**. Demo students accept after a few seconds.
 5. **Inbox.** Every invite and join request opens its own page with the team, the person, their answers and a clear status. A demo team invites you shortly after sign-up if your roles fit.
 6. **Join instead.** On a competition, open a team that is looking for people, pick your roles and answer the team's questions. A demo owner replies after about 5 seconds.
@@ -72,7 +82,7 @@ Open **https://radar-lomba.vercel.app** on your phone.
 - **Create a team** from anywhere with the centre **+** button, in 3 steps. Team questions and the group link are optional and can be changed later in Edit team.
 - **Roles:** 20 roles in 6 groups (Team, Writing, Creative, Business, Tech & science, Field), so students from any faculty can describe what they do.
 - **Invites and join requests** with a Received and Sent inbox. The owner reviewing a join request sees the profile, why the person fits and their answers on one page.
-- **Profiles** with roles, weekly hours, goal, contacts (WhatsApp required, Instagram and LinkedIn optional) and a portfolio where every item needs a proof link.
+- **Profiles** with roles, commitment hours per week, goal, contacts (WhatsApp required, Instagram and LinkedIn optional) and a portfolio where every item needs a proof link.
 - **Account settings** (email, password, contacts, delete account) and confirmation popups for risky actions.
 
 **Admin (demo)**
@@ -97,7 +107,7 @@ We tested the live prototype with 16 students on 28 Nov 2026 and shipped these c
 ## Rules the app enforces
 
 - One team per competition, but you can join several competitions.
-- Hours are counted across teams. Each team you are in uses its minimum hours per week from your total. Search and join requests only allow people with enough free hours.
+- Commitment hours are counted across teams. Each team you are in uses its minimum hours per week from your total. Search and join requests only allow people with enough commitment hours left.
 - A team turns **full** at the competition's maximum size and stops taking requests.
 - Contacts are shown only to people in the same team, never on public lists.
 - Only the team owner can remove members. A removed person cannot request that team again.
@@ -111,10 +121,18 @@ Everything is in one readable file: [`src/lib/matching.ts`](src/lib/matching.ts)
 | Signal | Weight |
 | --- | --- |
 | Share of the roles the team needs that the student can cover | 60% |
-| Free hours per week at least the team's minimum | 20% |
+| Commitment hours left per week at least the team's minimum | 20% |
 | Same goal as the team (experience, finalist, win) | 20% |
 
-Students without enough free hours, or already in a team for that competition, are filtered out before scoring.
+Students without enough commitment hours left, or already in a team for that competition, are filtered out before scoring.
+
+Commitment hours left = commitment hours per week − the minimum hours of the student's other active teams. The score is only used for sorting:
+
+```
+score = 0.6 × (needed roles the student has ÷ needed roles)
+      + 0.2 × [commitment hours left ≥ team minimum]
+      + 0.2 × [same goal]
+```
 
 ## Run it locally
 
@@ -147,7 +165,7 @@ src/
     types.ts            data shapes, roles and categories (match the planned Supabase tables)
     competitions.ts     29 real competitions (generated, do not edit by hand)
     seed.ts             demo people, teams and accounts
-    matching.ts         score, free hours, eligibility rules
+    matching.ts         score, commitment hours left, eligibility rules
     contacts.ts         contact validation and links
     store.tsx           local demo store; each action maps to one Supabase call later
 scripts/                import_lomba.py turns the verified sheet into competitions.ts
@@ -177,4 +195,5 @@ Replace the actions in `src/lib/store.tsx` (`createProfile`, `createRequest`, `s
 
 - Next.js, React and Tailwind CSS (MIT licence). Font: Urbanist (Google Fonts, SIL Open Font Licence).
 - Avatars, team images and illustrations were made for this project.
-- **AI disclosure:** the product itself uses no AI. The code and design files were produced with an AI coding assistant (Claude) and reviewed by the team.
+- **AI disclosure:** the product itself uses no AI. We used an AI assistant, Claude (Anthropic), as a coding assistant for the prototype code and design, and to help tidy notes and edit English text. The open Whisper model made first-draft interview transcripts. All research, interviews, user tests, product decisions and numbers come from our team, and we reviewed, tested and corrected all AI-assisted output.
+- Google Forms (user test survey); competition details come from organisers' public announcements, checked by our team on 26 Nov 2026.
